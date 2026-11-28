@@ -1,8 +1,15 @@
 .switcher {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 0;
   height: 28px;
+  padding: 0 2px;
+  border-radius: var(--ds-radius-pill);
+  transition: background-color var(--ds-motion-fast) var(--ds-ease-in-out);
+
+  &:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+  }
 }
 
 .previous svg {
@@ -10,8 +17,9 @@
 }
 
 .count {
+  padding: 0 4px;
   color: var(--dsw-alias-label-tertiary);
-  font-size: 15px;
+  font-size: 12px;
   line-height: 18px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;

@@ -316,9 +316,11 @@
   --dsl-code-block-banner-font: var(--dsw-font-xs-13);
   --dsl-code-block-content-font: var(--dsw-font-markdown-code-block);
 
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsl-code-block-border-radius);
   color: var(--dsw-alias-label-primary);
   background: var(--dsw-alias-markdown-code-block);
-  border-radius: var(--dsl-code-block-border-radius);
+  overflow: hidden;
 }
 
 .md-code-block:not(:last-child) {
@@ -377,4 +379,28 @@
   padding: 16px;
   color: var(--dsw-alias-label-secondary);
   font-size: 14px;
+}
+
+/* A small caret at the end of the last block while a reply streams. */
+.ds-markdown-streaming > :last-child::after {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  border-radius: 1px;
+  background: var(--dsw-alias-brand-primary);
+  vertical-align: -0.16em;
+  content: '';
+  animation: ds-caret 1.1s steps(2, end) infinite;
+}
+
+.ds-markdown-streaming > .md-code-block:last-child::after,
+.ds-markdown-streaming > .markdown-table-wrapper:last-child::after {
+  display: none;
+}
+
+@keyframes ds-caret {
+  50% {
+    opacity: 0;
+  }
 }

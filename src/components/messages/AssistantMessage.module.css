@@ -21,10 +21,10 @@
 }
 
 .waitingDot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background-color: var(--dsw-alias-label-dimmed);
+  background-color: var(--dsw-alias-label-tertiary);
   animation: fading 0.9s linear infinite;
 
   &:nth-child(2) {
@@ -51,15 +51,18 @@
 .notice {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  margin-top: 8px;
-  font-size: 14px;
-  line-height: 22px;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: var(--ds-radius-m);
+  background-color: var(--dsw-alias-interactive-bg-hover-danger);
+  font-size: 13px;
+  line-height: 20px;
   color: var(--dsw-alias-state-error-primary);
 
   > svg {
     flex-shrink: 0;
-    margin-top: 4px;
+    margin-top: 3px;
   }
 
   > span {
@@ -122,12 +125,12 @@
   padding: 4px 10px 4px 4px;
   border-radius: 100px;
   border: 1px solid var(--dsw-alias-border-l2);
-  background-color: var(--dsw-alias-bg-base);
+  background-color: var(--dsw-alias-bg-layer-2);
   color: var(--dsw-alias-label-primary);
   font: var(--dsw-font-markdown-small);
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.3s;
+  transition: background-color var(--ds-motion-fast) var(--ds-ease-in-out);
 
   > span:first-child {
     margin-left: 0;
