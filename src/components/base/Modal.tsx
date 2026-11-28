@@ -1,7 +1,8 @@
 import clsx from 'clsx'
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslate } from '../../i18n/index.js'
+import { focusFirst, trapTabKey } from './focus.js'
 import { IconCloseOutline16 } from './icons.js'
 import { IconButton } from './IconButton.js'
 import styles from './Modal.module.css'
@@ -33,8 +34,33 @@ export const Modal = ({
   const titleId = useId()
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+  const contentRef = useRef<HTMLDivElement>(null)
+  const tokenRef = useRef({})
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+
+  useLayoutEffect(() => {
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const content = contentRef.current
+    if (content && !content.contains(document.activeElement)) {
+      focusFirst(content)
+    }
+    return () => {
+      const previous = previousFocusRef.current
+      if (!previous?.isConnected) {
+        return
+      }
+      // The opener may have been hidden by its parent (e.g. a menu action).
+      const target =
+        previous.getClientRects().length > 0
+          ? previous
+          : previous.closest<HTMLElement>('[role="button"], [tabindex="0"]')
+      target?.focus()
+    }
+  }, [])
+
   useEffect(() => {
-    const token = {}
+    const token = tokenRef.current
     openModals.push(token)
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && openModals.at(-1) === token) {
@@ -48,16 +74,26 @@ export const Modal = ({
     }
   }, [])
 
+  const onContentKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (openModals.at(-1) !== tokenRef.current) {
+      return
+    }
+    trapTabKey(event.nativeEvent, event.currentTarget)
+  }
+
   return createPortal(
     <div
       className={styles.overlay}
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div
+        ref={contentRef}
         className={clsx(styles.content, className)}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
+        onKeyDown={onContentKeyDown}
       >
         <div className={styles.header}>
           <div id={titleId} className={styles.title}>

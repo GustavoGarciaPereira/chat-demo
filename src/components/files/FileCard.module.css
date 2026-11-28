@@ -35,6 +35,11 @@
   padding-right: 24px;
 }
 
+.card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--dsw-alias-button-primary-fill);
+}
+
 .failed {
   border-color: var(--dsw-alias-state-error-primary);
 

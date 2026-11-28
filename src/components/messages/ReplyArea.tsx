@@ -78,7 +78,19 @@ export const ReplyArea = memo(function ReplyArea({
   return (
     <div className={styles.area}>
       {title ? (
-        <div className={styles.title} onClick={() => setOpen((value) => !value)}>
+        <div
+          className={styles.title}
+          role="button"
+          tabIndex={0}
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              setOpen((value) => !value)
+            }
+          }}
+        >
           <span className={clsx(styles.titleIcon, stopped && styles.stoppedIcon)}>
             <IconThinkOutline16 />
           </span>
@@ -250,7 +262,20 @@ const SearchRow = ({
         clickable && styles.clickable,
         entry === panelEntry && styles.active
       )}
+      role={clickable ? 'button' : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      aria-expanded={clickable ? entry === panelEntry : undefined}
       onClick={clickable ? () => toggleSearchPanel(panelEntry, step.results) : undefined}
+      onKeyDown={
+        clickable
+          ? (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                toggleSearchPanel(panelEntry, step.results)
+              }
+            }
+          : undefined
+      }
     >
       <span className={styles.rowIcon}>
         {failed ? <IconSearchWarningOutline16 /> : <IconSearchOutline16 />}
@@ -329,12 +354,23 @@ const OpenRow = ({
           {count > 5 ? (
             <span
               className={styles.chip}
+              role="button"
+              tabIndex={0}
               onClick={() =>
                 toggleSearchPanel(
                   panelEntry,
                   sources.filter((source) => step.pages.some((page) => page.url === source.url))
                 )
               }
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  toggleSearchPanel(
+                    panelEntry,
+                    sources.filter((source) => step.pages.some((page) => page.url === source.url))
+                  )
+                }
+              }}
             >
               {t('toolOpenViewAll')}
             </span>

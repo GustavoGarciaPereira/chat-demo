@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { IconPanelLeftOutline16, IconSettingsOutline16, NewChatIcon } from '../base/icons.js'
 import { setSiderCollapsed } from '../../services/settings.js'
@@ -7,6 +7,7 @@ import { groupSessions } from '../../services/chat/sessionGroups.js'
 import { newChat, removeSession, useChatStore } from '../../services/chat/store.js'
 import type { SessionSummary } from '../../services/chat/types.js'
 import { Button } from '../base/Button.js'
+import { focusFirst, trapTabKey } from '../base/focus.js'
 import { IconButton } from '../base/IconButton.js'
 import { Modal } from '../base/Modal.js'
 import { showToast } from '../base/toastState.js'
@@ -143,13 +144,56 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
 /** 移动端抽屉：浮在页面上方，点空白区域关闭。 */
 export const MobileSider = () => {
   const open = useMobileSider((state) => state.open)
-  if (!open) {
-    return null
-  }
+  return open ? <MobileSiderContent /> : null
+}
+
+const MobileSiderContent = () => {
+  const t = useTranslate()
+  const drawerRef = useRef<HTMLDivElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const drawer = drawerRef.current
+    if (drawer) {
+      focusFirst(drawer)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      const active = document.activeElement
+      // A modal opened from the drawer owns focus; do not pull it back here.
+      if (active instanceof HTMLElement && active !== document.body && !drawer?.contains(active)) {
+        return
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        closeMobileSider()
+        return
+      }
+      if (drawer) {
+        trapTabKey(event, drawer)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      const previous = previousFocusRef.current
+      if (previous?.isConnected) {
+        previous.focus()
+      }
+    }
+  }, [])
   return (
     <>
       <div className={styles.drawerMask} onClick={closeMobileSider} />
-      <div className={styles.drawer}>
+      <div
+        ref={drawerRef}
+        className={styles.drawer}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('sidebarLabel')}
+        tabIndex={-1}
+      >
         <Sider mobile />
       </div>
     </>

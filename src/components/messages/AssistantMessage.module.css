@@ -113,6 +113,13 @@
   transform: none;
 }
 
+@media (hover: none) {
+  .actions {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .continueButton {
   margin-left: auto;
 }
@@ -144,6 +151,11 @@
   &.summaryActive {
     background-color: var(--dsw-alias-interactive-bg-hover);
     --search-row-site-logo-color: var(--dsw-alias-interactive-bg-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--dsw-alias-button-primary-fill);
   }
 }
 

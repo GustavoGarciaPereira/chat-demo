@@ -77,6 +77,13 @@
   transform: none;
 }
 
+@media (hover: none) {
+  .actions {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .editor {
   width: 100%;
   box-sizing: border-box;
