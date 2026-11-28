@@ -16,6 +16,7 @@ import { toggleSearchPanel, useSearchPanel } from '../search/searchPanelState.js
 import { ReadAloudButton } from './ReadAloudButton.js'
 import { CopyButton } from './CopyButton.js'
 import { ReplyArea } from './ReplyArea.js'
+import { TokenUsageButton } from './TokenUsageButton.js'
 import { useReplyView } from './useReplyView.js'
 import {
   BranchSwitcher,
@@ -156,6 +157,7 @@ export const AssistantMessage = memo(function AssistantMessage({
                 regenerateReply(sessionId, message.id)
               }}
             />
+            <TokenUsageButton message={message} />
           </div>
           {isLast && canContinueReply(message) ? (
             <Button

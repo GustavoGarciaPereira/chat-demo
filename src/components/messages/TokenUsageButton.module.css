@@ -1,0 +1,128 @@
+.anchor {
+  display: inline-flex;
+}
+
+.anchor .active {
+  color: var(--dsw-alias-brand-text);
+  background-color: var(--dsw-alias-interactive-bg-hover);
+}
+
+.card {
+  position: fixed;
+  z-index: 950;
+  box-sizing: border-box;
+  width: 336px;
+  max-width: calc(100vw - 16px);
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 16px;
+  background-color: var(--dsw-specific-menu);
+  box-shadow: var(--dsw-shadow-lv3);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+  scrollbar-color: var(--scroll-color) transparent;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 6px;
+  background-color: var(--dsw-alias-bg-skeleton);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.total {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.subtitle {
+  margin-top: 2px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.groups {
+  margin-top: 12px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+}
+
+.group {
+  padding: 12px 0;
+
+  & + & {
+    border-top: 1px solid var(--dsw-alias-border-l1);
+  }
+}
+
+.groupTitle {
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rowLabel {
+  flex-shrink: 0;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.rowValue {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.ring {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--dsw-alias-brand-primary) var(--usage-percent, 0%),
+    var(--dsw-alias-border-l3) 0
+  );
+  -webkit-mask: radial-gradient(circle, transparent 0 3.5px, #000 4px);
+  mask: radial-gradient(circle, transparent 0 3.5px, #000 4px);
+}
