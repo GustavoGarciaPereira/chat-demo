@@ -1,6 +1,7 @@
 import clsx from 'clsx'
-import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { memo, useCallback, useEffect, useRef } from 'react'
 import {
+  IconCloseFill14,
   IconGlobeLanguageOutline14,
   IconPaperclipOutline16,
   IconSendOutline16,
@@ -22,7 +23,6 @@ import {
 } from '../../services/chat/drafts.js'
 import { stopReadAloud } from '../../services/speech/readAloud.js'
 import { IconButton } from '../base/IconButton.js'
-import { Tooltip } from '../base/Tooltip.js'
 import { ensureApiKey } from '../settings/settingsDialogState.js'
 import { DragMask, useFileDrop } from './DragMask.js'
 import { showToast } from '../base/toastState.js'
@@ -32,15 +32,57 @@ import { useVoiceInput } from './useVoiceInput.js'
 import { VoiceButton } from './VoiceButton.js'
 import { Spectrum } from './Spectrum.js'
 import { useTranslate } from '../../i18n/index.js'
+import { ComposerOptions } from './ComposerOptions.js'
 import styles from './ChatInput.module.css'
 
+type ComposerSeed = { id: number; text: string }
+
 /** 输入框：自适应高度的文本框 + 文件 + 深度思考与智能搜索开关 + 语音输入 + 发送 / 停止 */
-export const ChatInput = memo(function ChatInput({ sessionId }: { sessionId: string | null }) {
+export const ChatInput = memo(function ChatInput({
+  sessionId,
+  seed,
+}: {
+  sessionId: string | null
+  seed?: ComposerSeed
+}) {
   // 切换目标时释放录音、转写和 DOM 状态；文字与附件由草稿服务保留。
-  return <Input key={sessionId === null ? 'new' : `session:${sessionId}`} sessionId={sessionId} />
+  return (
+    <Input
+      key={sessionId === null ? 'new' : `session:${sessionId}`}
+      sessionId={sessionId}
+      seed={seed}
+    />
+  )
 })
 
-const Input = ({ sessionId }: { sessionId: string | null }) => {
+const ActiveTools = () => {
+  const t = useTranslate()
+  const thinking = useSettings((state) => state.thinking)
+  const search = useSettings((state) => state.search)
+  if (!thinking && !search) {
+    return null
+  }
+  return (
+    <div className={styles.activeTools}>
+      {thinking ? (
+        <button type="button" className={styles.activeTool} onClick={() => setThinking(false)}>
+          <IconThinkOutline14 />
+          <span>{t('thinkingSwitch')}</span>
+          <IconCloseFill14 />
+        </button>
+      ) : null}
+      {search ? (
+        <button type="button" className={styles.activeTool} onClick={() => setSearch(false)}>
+          <IconGlobeLanguageOutline14 />
+          <span>{t('search')}</span>
+          <IconCloseFill14 />
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+const Input = ({ sessionId, seed }: { sessionId: string | null; seed?: ComposerSeed }) => {
   const t = useTranslate()
   const draft = useDrafts((state) => state.drafts.get(sessionId) ?? EMPTY_DRAFT)
   const { text, attachments } = draft
@@ -49,30 +91,26 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const streaming = useChatStore(
     (state) => sessionId !== null && Object.hasOwn(state.streaming, sessionId)
   )
-  const thinking = useSettings((state) => state.thinking)
   const importingHistory = useChatStore((state) => state.importingHistory)
   const isMobile = useIsMobile()
-  const search = useSettings((state) => state.search)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const togglesRef = useRef<HTMLDivElement>(null)
 
-  useLayoutEffect(() => {
-    const toggles = togglesRef.current
-    if (!toggles) {
+  useEffect(() => {
+    if (!seed) {
       return
     }
-
-    const updateLabels = () => {
-      toggles.classList.remove(styles.collapsedToggles)
-      toggles.classList.toggle(styles.collapsedToggles, toggles.scrollWidth > toggles.clientWidth)
-    }
-
-    updateLabels()
-    const observer = new ResizeObserver(updateLabels)
-    observer.observe(toggles)
-    return () => observer.disconnect()
-  }, [t])
+    setDraftText(sessionId, seed.text)
+    const frame = requestAnimationFrame(() => {
+      const textarea = textareaRef.current
+      if (!textarea) {
+        return
+      }
+      textarea.focus({ preventScroll: true })
+      textarea.setSelectionRange(seed.text.length, seed.text.length)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [seed, sessionId])
 
   const acceptFiles = (files: File[]) => {
     if (files.length === 0 || useChatStore.getState().importingHistory || !ensureApiKey()) {
@@ -162,6 +200,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
       }}
     >
       <DraftAttachments items={attachments} onRetry={retryFile} onRemove={removeFile} />
+      <ActiveTools />
       <div className={styles.textareaWrapper}>
         <textarea
           ref={textareaRef}
@@ -200,50 +239,10 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
         </div>
       </div>
       <div className={styles.functionRow}>
-        {/* 深度思考 / 智能搜索开关，tooltip 在按钮上方 */}
-        <div ref={togglesRef} className={styles.toggles}>
-          <Tooltip content={t('deactivatedThinkTooltip')}>
-            <button
-              type="button"
-              className={clsx(styles.toggle, thinking && styles.selected)}
-              aria-label={t('thinkingSwitch')}
-              aria-pressed={thinking}
-              onClick={() => setThinking(!thinking)}
-            >
-              <IconThinkOutline14 />
-              <span className={styles.toggleLabel}>{t('thinkingSwitch')}</span>
-            </button>
-          </Tooltip>
-          <Tooltip content={t('deactivatedSearchTooltip')}>
-            <button
-              type="button"
-              className={clsx(styles.toggle, search && styles.selected)}
-              aria-label={t('search')}
-              aria-pressed={search}
-              onClick={() => setSearch(!search)}
-            >
-              <IconGlobeLanguageOutline14 />
-              <span className={styles.toggleLabel}>{t('search')}</span>
-            </button>
-          </Tooltip>
-        </div>
-        <div className={styles.right}>
-          <VoiceButton
-            status={voice.status}
-            disabled={!voice.available}
-            seconds={voice.seconds}
-            onClick={() => {
-              if (
-                voice.status !== 'idle' ||
-                (!useChatStore.getState().importingHistory && ensureApiKey())
-              ) {
-                void voice.toggle()
-              }
-            }}
-          />
+        <div className={styles.left}>
           <IconButton
             size="m"
-            tone="primary"
+            tone="tertiary"
             icon={<IconPaperclipOutline16 />}
             tooltip={t('uploadFile')}
             disabled={importingHistory}
@@ -258,6 +257,22 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             onChange={(event) => {
               acceptFiles(Array.from(event.target.files ?? []))
               event.target.value = ''
+            }}
+          />
+          <ComposerOptions />
+        </div>
+        <div className={styles.right}>
+          <VoiceButton
+            status={voice.status}
+            disabled={!voice.available}
+            seconds={voice.seconds}
+            onClick={() => {
+              if (
+                voice.status !== 'idle' ||
+                (!useChatStore.getState().importingHistory && ensureApiKey())
+              ) {
+                void voice.toggle()
+              }
             }}
           />
           {streaming && sessionId ? (

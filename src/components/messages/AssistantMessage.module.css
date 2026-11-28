@@ -1,9 +1,11 @@
 .message {
   position: relative;
+  animation: message-in var(--ds-motion-base) var(--ds-ease-out);
 
   &:hover .actions,
   &:focus-within .actions {
     opacity: 1;
+    transform: none;
   }
 
   :global(.ds-assistant-message-main-content) {
@@ -97,11 +99,15 @@
   align-items: center;
   gap: 10px;
   opacity: 0;
-  transition: opacity var(--ds-transition-duration) var(--ds-ease-in-out);
+  transform: translateY(2px);
+  transition:
+    opacity var(--ds-transition-duration) var(--ds-ease-in-out),
+    transform var(--ds-transition-duration) var(--ds-ease-out);
 }
 
 .alwaysShow {
   opacity: 1;
+  transform: none;
 }
 
 .continueButton {
@@ -135,5 +141,12 @@
   &.summaryActive {
     background-color: var(--dsw-alias-interactive-bg-hover);
     --search-row-site-logo-color: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }

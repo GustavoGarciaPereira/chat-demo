@@ -24,6 +24,7 @@
   font-size: 13px;
   line-height: 20px;
   scrollbar-color: var(--scroll-color) transparent;
+  animation: usage-in var(--ds-motion-fast) var(--ds-ease-out);
 }
 
 .header {
@@ -125,4 +126,11 @@
   );
   -webkit-mask: radial-gradient(circle, transparent 0 3.5px, #000 4px);
   mask: radial-gradient(circle, transparent 0 3.5px, #000 4px);
+}
+
+@keyframes usage-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
 }

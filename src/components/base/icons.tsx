@@ -105,6 +105,48 @@ export const IconTokenUsageOutline16 = () => (
   </svg>
 )
 
+export const IconOptionsOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M2.5 4.5h5M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
+    <circle cx="9.75" cy="4.5" r="1.5" stroke="currentColor" strokeWidth="1.2" />
+    <circle cx="6.25" cy="11.5" r="1.5" stroke="currentColor" strokeWidth="1.2" />
+  </svg>
+)
+
+export const IconLightbulbOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M8 2.25a4 4 0 0 0-2.55 7.08c.38.32.6.77.6 1.24v.18h3.9v-.18c0-.47.22-.92.6-1.24A4 4 0 0 0 8 2.25Z"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M6.4 12.9h3.2M7 14.1h2"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
+export const IconCodeOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M5.5 4.5 2.5 8l3 3.5M10.5 4.5 13.5 8l-3 3.5"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
 export const IconUploadOutline14 = () => (
   <svg width={14} height={14} viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path

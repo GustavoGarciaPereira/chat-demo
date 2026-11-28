@@ -2,14 +2,16 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  padding-bottom: 16px;
+  padding-bottom: 24px;
+  animation: message-in var(--ds-motion-base) var(--ds-ease-out);
 
   &.isFirst {
-    padding-top: 34px;
+    padding-top: 40px;
   }
 
   &:hover .actions {
     opacity: 1;
+    transform: none;
   }
 }
 
@@ -59,15 +61,20 @@
   align-items: center;
   gap: 10px;
   opacity: 0;
-  transition: opacity var(--ds-transition-duration) var(--ds-ease-in-out);
+  transform: translateY(2px);
+  transition:
+    opacity var(--ds-transition-duration) var(--ds-ease-in-out),
+    transform var(--ds-transition-duration) var(--ds-ease-out);
 
   &:focus-within {
     opacity: 1;
+    transform: none;
   }
 }
 
 .alwaysShow {
   opacity: 1;
+  transform: none;
 }
 
 .editor {
@@ -101,4 +108,11 @@
   justify-content: flex-end;
   gap: 8px;
   margin: 6px 10px 10px;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }

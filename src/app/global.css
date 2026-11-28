@@ -1,5 +1,5 @@
 :root {
-  --message-list-max-width: 840px;
+  --message-list-max-width: 808px;
   --message-list-padding-horizontal: 44px;
 }
 
@@ -50,5 +50,16 @@ body.change-theme *::after {
     height: 100%;
     overflow: hidden;
     overscroll-behavior-y: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

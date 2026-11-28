@@ -14,6 +14,7 @@
     0 0 1px rgba(0, 0, 0, 0.2),
     0 0 4px rgba(0, 0, 0, 0.02),
     0 12px 32px rgba(0, 0, 0, 0.08);
+  animation: menu-in var(--ds-motion-fast) var(--ds-ease-out);
 }
 
 .option {
@@ -43,5 +44,12 @@
 
   &:hover {
     background-color: var(--dsw-alias-interactive-bg-hover-danger);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
   }
 }
