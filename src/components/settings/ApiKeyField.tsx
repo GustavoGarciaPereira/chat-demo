@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import clsx from 'clsx'
 import { IconEditOutline16 } from '../base/icons.js'
 import { useSettings } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
@@ -26,7 +27,19 @@ export const ApiKeyField = ({ editor }: { editor: ApiKeyEditor }) => {
   return (
     <div className={styles.cell}>
       <div className={styles.apiKey}>
-        <div className={styles.label}>{t('apiKeyStart')}</div>
+        <div className={styles.labelRow}>
+          <div className={styles.label}>{t('apiKeyLabel')}</div>
+          <span
+            className={clsx(
+              styles.apiKeyStatus,
+              apiKey ? styles.statusSaved : styles.statusMissing
+            )}
+            role="status"
+          >
+            <span className={styles.statusDot} aria-hidden />
+            {t(apiKey ? 'apiKeyStatusSaved' : 'apiKeyStatusMissing')}
+          </span>
+        </div>
         {apiKey && !editing ? (
           <div className={styles.apiKeySaved}>
             <span className={styles.apiKeyMask}>{'*'.repeat(apiKey.length)}</span>

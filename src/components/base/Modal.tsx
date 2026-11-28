@@ -36,17 +36,17 @@ export const Modal = ({
   onCloseRef.current = onClose
   const contentRef = useRef<HTMLDivElement>(null)
   const tokenRef = useRef({})
-  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(
+    document.activeElement instanceof HTMLElement ? document.activeElement : null
+  )
 
   useLayoutEffect(() => {
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previous = previousFocusRef.current
     const content = contentRef.current
     if (content && !content.contains(document.activeElement)) {
       focusFirst(content)
     }
     return () => {
-      const previous = previousFocusRef.current
       if (!previous?.isConnected) {
         return
       }

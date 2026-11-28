@@ -59,6 +59,13 @@
   }
 }
 
+@media (hover: none) {
+  .content .close {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 .main {
   color: var(--dsw-alias-label-secondary);
 }

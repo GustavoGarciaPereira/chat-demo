@@ -56,6 +56,26 @@ const sections: { value: SettingsSection; label: TranslationKey; icon: ReactNode
   { value: 'data', label: 'settingDialogAsideDataOptionLabel', icon: <IconDataOutline16 /> },
 ]
 
+const SettingsCard = ({
+  title,
+  description,
+  className,
+  children,
+}: {
+  title: string
+  description: string
+  className?: string
+  children: ReactNode
+}) => (
+  <section className={clsx(styles.card, className)} aria-label={title}>
+    <div className={styles.cardHeader}>
+      <h3 className={styles.cardTitle}>{title}</h3>
+      <p className={styles.cardDescription}>{description}</p>
+    </div>
+    <div className={styles.cardBody}>{children}</div>
+  </section>
+)
+
 const SettingsContent = ({
   historyImport,
 }: {
@@ -70,6 +90,17 @@ const SettingsContent = ({
   const historyDelete = useHistoryDelete()
   const replacingHistory = useChatStore((state) => state.importingHistory)
   const historyBusy = historyImport.busy || historyDelete.busy || replacingHistory
+  const onTabsKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+      return
+    }
+    event.preventDefault()
+    const index = sections.findIndex((item) => item.value === section)
+    const offset = event.key === 'ArrowRight' ? 1 : -1
+    const next = sections[(index + offset + sections.length) % sections.length]
+    setSection(next.value)
+    requestAnimationFrame(() => document.getElementById(`settings-tab-${next.value}`)?.focus())
+  }
   return (
     <>
       <Modal
@@ -84,13 +115,16 @@ const SettingsContent = ({
           }
         }}
       >
-        <div role="tablist" className={styles.navigation}>
+        <div role="tablist" className={styles.navigation} onKeyDown={onTabsKeyDown}>
           {sections.map((item) => (
             <button
               key={item.value}
+              id={`settings-tab-${item.value}`}
               type="button"
               role="tab"
               aria-selected={section === item.value}
+              aria-controls="settings-panel"
+              tabIndex={section === item.value ? 0 : -1}
               className={clsx(styles.navItem, section === item.value && styles.navItemActive)}
               onClick={() => setSection(item.value)}
             >
@@ -99,35 +133,71 @@ const SettingsContent = ({
             </button>
           ))}
         </div>
-        <div role="tabpanel" className={styles.content}>
+        <div
+          id="settings-panel"
+          role="tabpanel"
+          aria-labelledby={`settings-tab-${section}`}
+          className={styles.content}
+        >
           {section === 'general' ? (
             <>
-              <ThemeSetting />
-              <LocaleSetting />
-              <TtsVoiceSetting />
-              <LocationSetting />
+              <SettingsCard
+                title={t('settingsAppearanceTitle')}
+                description={t('settingsAppearanceDescription')}
+              >
+                <ThemeSetting />
+                <LocaleSetting />
+              </SettingsCard>
+              <SettingsCard
+                title={t('settingsVoiceTitle')}
+                description={t('settingsVoiceDescription')}
+              >
+                <TtsVoiceSetting />
+              </SettingsCard>
+              <SettingsCard
+                title={t('settingsLocationTitle')}
+                description={t('settingsLocationDescription')}
+              >
+                <LocationSetting />
+              </SettingsCard>
             </>
           ) : (
             <>
-              <ApiKeyField editor={apiKeyEditor} />
-              <ImportHistory historyImport={historyImport} disabled={historyBusy} />
-              <ExportHistory disabled={historyBusy} />
-              <SettingCell
-                label={t('deleteAllSessions')}
-                status={null}
-                action={
-                  <Button
-                    variant="dangerOutlined"
-                    size="m"
-                    className={styles.cellButton}
-                    disabled={historyBusy}
-                    onClick={historyDelete.open}
-                  >
-                    {t('delete')}
-                  </Button>
-                }
-              />
-              {isMobile ? <ApiKeyConfirm editor={apiKeyEditor} /> : null}
+              <SettingsCard
+                title={t('settingsApiKeyTitle')}
+                description={t('settingsApiKeyDescription')}
+              >
+                <ApiKeyField editor={apiKeyEditor} />
+                {isMobile ? <ApiKeyConfirm editor={apiKeyEditor} /> : null}
+              </SettingsCard>
+              <SettingsCard
+                title={t('settingsHistoryTitle')}
+                description={t('settingsHistoryDescription')}
+              >
+                <ImportHistory historyImport={historyImport} disabled={historyBusy} />
+                <ExportHistory disabled={historyBusy} />
+              </SettingsCard>
+              <SettingsCard
+                title={t('settingsDangerTitle')}
+                description={t('settingsDangerDescription')}
+                className={styles.dangerCard}
+              >
+                <SettingCell
+                  label={t('deleteAllSessions')}
+                  status={null}
+                  action={
+                    <Button
+                      variant="dangerOutlined"
+                      size="m"
+                      className={styles.cellButton}
+                      disabled={historyBusy}
+                      onClick={historyDelete.open}
+                    >
+                      {t('delete')}
+                    </Button>
+                  }
+                />
+              </SettingsCard>
             </>
           )}
         </div>
