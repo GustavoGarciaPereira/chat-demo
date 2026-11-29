@@ -1,4 +1,5 @@
 import { cityNames, regionCodes, regionNameOverrides, provinceNames } from './locationData.js'
+import type { Locale } from './settings.js'
 
 export { regionCodes } from './locationData.js'
 
@@ -20,9 +21,10 @@ const regions = new Set(regionCodes)
 const regionNames = {
   'zh-CN': new Intl.DisplayNames(['zh-CN'], { type: 'region' }),
   'en-US': new Intl.DisplayNames(['en-US'], { type: 'region' }),
+  'pt-BR': new Intl.DisplayNames(['pt-BR'], { type: 'region' }),
 }
 
-export const getRegionName = (code: string, locale: 'zh-CN' | 'en-US'): string =>
+export const getRegionName = (code: string, locale: Locale): string =>
   regions.has(code)
     ? (regionNameOverrides[locale][code] ?? regionNames[locale].of(code) ?? code)
     : ''

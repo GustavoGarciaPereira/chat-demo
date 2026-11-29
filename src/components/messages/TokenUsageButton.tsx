@@ -28,6 +28,7 @@ const UNIT_MONEY = new Intl.NumberFormat('en-US', {
 const TOKEN_FORMATS = {
   'zh-CN': new Intl.NumberFormat('zh-CN'),
   'en-US': new Intl.NumberFormat('en-US'),
+  'pt-BR': new Intl.NumberFormat('pt-BR'),
 }
 
 const LINES = [

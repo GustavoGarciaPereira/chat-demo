@@ -33,7 +33,7 @@ The output is written to `dist/`. Deploy it to a static web server or open `dist
 - Streaming replies, deep thinking, smart search, link reading, and source citations; stop generation or continue eligible replies.
 - Upload, paste, or drag and drop attachments; use voice input and read replies aloud. A live audio spectrum appears in the first row of the input area while recording on mobile.
 - Markdown, syntax highlighting, KaTeX math, and Mermaid diagrams.
-- Simplified Chinese and English, light and dark themes, mobile layouts, location settings, and chat history import and export.
+- Simplified Chinese, English, and Brazilian Portuguese, light and dark themes, mobile layouts, location settings, and chat history import and export.
 
 ## Data and storage
 
@@ -61,7 +61,7 @@ Chat uses `deepseek-flash` by default through Anthropic-compatible Messages / Fi
 src/
   app/                 Application layout, themes, and global styles
   components/          Chat, settings, Markdown, and other UI components
-  i18n/                English and Chinese translations
+  i18n/                English, Chinese, and Portuguese translations
   services/
     api/               API requests, SSE, and protocol types
     chat/              Conversations, message branches, storage, and history import/export

@@ -359,6 +359,7 @@ const LocaleSetting = () => {
           options={[
             { value: 'zh-CN', label: t('settingsLocaleZhCN'), lang: 'zh-CN' },
             { value: 'en-US', label: t('settingsLocaleEnUS'), lang: 'en' },
+            { value: 'pt-BR', label: t('settingsLocalePtBR'), lang: 'pt-BR' },
           ]}
           onChange={setLocale}
         />

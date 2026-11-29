@@ -208,4 +208,5 @@ export const zh = {
   latestReminderLanguage: '中文',
   settingsLocaleZhCN: '简体中文',
   settingsLocaleEnUS: 'English',
+  settingsLocalePtBR: '葡萄牙语（巴西）',
 } as const

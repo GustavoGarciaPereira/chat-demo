@@ -217,4 +217,5 @@ export const en = {
   latestReminderLanguage: 'English',
   settingsLocaleZhCN: 'Simplified Chinese',
   settingsLocaleEnUS: 'English',
+  settingsLocalePtBR: 'Portuguese (Brazil)',
 } satisfies Record<keyof typeof zh, string>
