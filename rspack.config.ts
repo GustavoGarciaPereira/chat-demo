@@ -95,6 +95,7 @@ export const createConfig = ({
           to: 'manifest.webmanifest',
           toType: 'file',
         },
+        { from: path.resolve(root, 'src/assets/icon-32.png'), to: 'icon-32.png', toType: 'file' },
         { from: path.resolve(root, 'src/assets/icon-192.png'), to: 'icon-192.png', toType: 'file' },
         { from: path.resolve(root, 'src/assets/icon-512.png'), to: 'icon-512.png', toType: 'file' },
       ],

@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#F3F0E8" stroke="none"/>
-  <rect x="104" y="104" width="304" height="232" rx="64" fill="#536BD6" stroke="none"/>
-  <path d="M184 320l-32 72 96-56z" fill="#536BD6" stroke="none"/>
-  <circle cx="192" cy="220" r="20" fill="#F3F0E8" stroke="none"/>
-  <circle cx="256" cy="220" r="20" fill="#F3F0E8" stroke="none"/>
-  <circle cx="320" cy="220" r="20" fill="#F3F0E8" stroke="none"/>
+  <defs>
+    <linearGradient id="bubble" x1="136" y1="112" x2="376" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8FA0E8" />
+      <stop offset="1" stop-color="#536BD6" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M176 112H336C371.3 112 400 140.7 400 176V256C400 291.3 371.3 320 336 320H296C288 356 274 384 256 400C238 384 224 356 216 320H176C140.7 320 112 291.3 112 256V176C112 140.7 140.7 112 176 112Z"
+    fill="url(#bubble)"
+    stroke="none"
+  />
 </svg>
