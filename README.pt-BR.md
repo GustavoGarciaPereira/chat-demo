@@ -27,6 +27,8 @@ pnpm build
 
 O resultado vai para `dist/`. Publique em um servidor estático ou abra `dist/index.html` diretamente. Abrir o arquivo direto exige suporte do navegador a armazenamento em páginas `file://` e um serviço de API que permita requisições cross-origin dessas páginas.
 
+Builds de produção também geram `sw.js` com uma lista de pré-cache e o registram em páginas http(s). Um novo build atualiza o service worker e limpa o cache anterior; abrir via `file://` não registra o service worker.
+
 ## Recursos
 
 - Várias conversas com títulos automáticos, renomeação e exclusão; edite perguntas, gere respostas novamente e alterne entre versões da mensagem.
@@ -34,6 +36,7 @@ O resultado vai para `dist/`. Publique em um servidor estático ou abra `dist/in
 - Envie, cole ou arraste anexos; use entrada de voz e leia respostas em voz alta. Um espectro de áudio ao vivo aparece na primeira linha do campo de entrada ao gravar no celular.
 - Markdown, destaque de sintaxe, fórmulas KaTeX e diagramas Mermaid.
 - Chinês simplificado, inglês e português brasileiro, temas claro e escuro, layout mobile, configuração de região e importação/exportação do histórico.
+- PWA instalável com shell offline; o service worker é atualizado quando um novo build é publicado.
 
 ## Dados e armazenamento
 

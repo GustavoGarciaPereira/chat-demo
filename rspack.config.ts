@@ -82,11 +82,21 @@ export const createConfig = ({
       // 开发模式跳过 CSP，避免 HMR 与 source map 被拦截
       templateParameters: () => ({ csp: !dev, apiOrigin }),
     }),
-    new rspack.DefinePlugin({ __API_ORIGIN__: JSON.stringify(apiOrigin) }),
+    new rspack.DefinePlugin({
+      __API_ORIGIN__: JSON.stringify(apiOrigin),
+      'process.env.NODE_ENV': JSON.stringify(dev ? 'development' : 'production'),
+    }),
     new rspack.CopyRspackPlugin({
       patterns: [
         { from: path.resolve(root, 'LICENSE'), to: 'LICENSE', toType: 'file' },
         { from: path.resolve(root, 'src/_headers'), to: '_headers', toType: 'file' },
+        {
+          from: path.resolve(root, 'src/manifest.webmanifest'),
+          to: 'manifest.webmanifest',
+          toType: 'file',
+        },
+        { from: path.resolve(root, 'src/assets/icon-192.png'), to: 'icon-192.png', toType: 'file' },
+        { from: path.resolve(root, 'src/assets/icon-512.png'), to: 'icon-512.png', toType: 'file' },
       ],
     }),
   ],

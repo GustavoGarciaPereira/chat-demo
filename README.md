@@ -27,6 +27,8 @@ pnpm build
 
 The output is written to `dist/`. Deploy it to a static web server or open `dist/index.html` directly. Opening the file directly requires browser support for storage on `file://` pages and an API service that permits their cross-origin requests.
 
+Production builds also generate `sw.js` with a precache list and register it on http(s) pages. A new build updates the service worker and clears the previous cache; opening from `file://` skips the service worker.
+
 ## Features
 
 - Multiple conversations with automatic titles, renaming, and deletion; edit prompts, regenerate replies, and switch between message branches.
@@ -34,6 +36,7 @@ The output is written to `dist/`. Deploy it to a static web server or open `dist
 - Upload, paste, or drag and drop attachments; use voice input and read replies aloud. A live audio spectrum appears in the first row of the input area while recording on mobile.
 - Markdown, syntax highlighting, KaTeX math, and Mermaid diagrams.
 - Simplified Chinese, English, and Brazilian Portuguese, light and dark themes, mobile layouts, location settings, and chat history import and export.
+- Installable PWA with an offline app shell; the service worker updates when a new build is deployed.
 
 ## Data and storage
 
