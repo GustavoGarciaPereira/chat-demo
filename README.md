@@ -49,14 +49,17 @@ This demo is intended for local use and evaluation. The API key is stored unencr
 
 ## Development
 
-| Command       | Description                  |
-| ------------- | ---------------------------- |
-| `pnpm dev`    | Start the development server |
-| `pnpm build`  | Build into `dist/`           |
-| `pnpm type`   | Run TypeScript type checks   |
-| `pnpm lint`   | Lint with oxlint             |
-| `pnpm test`   | Run unit tests with Vitest   |
-| `pnpm format` | Format with oxfmt            |
+| Command         | Description                  |
+| --------------- | ---------------------------- |
+| `pnpm dev`      | Start the development server |
+| `pnpm build`    | Build into `dist/`           |
+| `pnpm type`     | Run TypeScript type checks   |
+| `pnpm lint`     | Lint with oxlint             |
+| `pnpm test`     | Run unit tests with Vitest   |
+| `pnpm test:e2e` | Run Playwright E2E tests     |
+| `pnpm format`   | Format with oxfmt            |
+
+The E2E suite uses Playwright with the installed Google Chrome.
 
 [rspack.config.ts](rspack.config.ts) uses `https://api.deepseek.com` by default. Use `createConfig({ apiOrigin, devServer })` to customize the API origin and development server proxy.
 

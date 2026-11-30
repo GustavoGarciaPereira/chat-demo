@@ -49,13 +49,17 @@ Este demo é pensado para uso local e avaliação. A chave de API fica no localS
 
 ## Desenvolvimento
 
-| Comando       | Descrição                            |
-| ------------- | ------------------------------------ |
-| `pnpm dev`    | Inicia o servidor de desenvolvimento |
-| `pnpm build`  | Gera o build em `dist/`              |
-| `pnpm type`   | Verifica os tipos TypeScript         |
-| `pnpm lint`   | Executa o oxlint                     |
-| `pnpm format` | Formata com oxfmt                    |
+| Comando         | Descrição                            |
+| --------------- | ------------------------------------ |
+| `pnpm dev`      | Inicia o servidor de desenvolvimento |
+| `pnpm build`    | Gera o build em `dist/`              |
+| `pnpm type`     | Verifica os tipos TypeScript         |
+| `pnpm lint`     | Executa o oxlint                     |
+| `pnpm test`     | Testes unitários com Vitest          |
+| `pnpm test:e2e` | Testes E2E com Playwright            |
+| `pnpm format`   | Formata com oxfmt                    |
+
+Os testes E2E usam Playwright com o Google Chrome instalado.
 
 [rspack.config.ts](rspack.config.ts) usa `https://api.deepseek.com` por padrão. Use `createConfig({ apiOrigin, devServer })` para personalizar a origem da API e o proxy do servidor de desenvolvimento.
 

@@ -49,14 +49,17 @@ API Key 和设置保存在浏览器 localStorage，会话及附件原件保存�
 
 ## 开发
 
-| 命令          | 用途                |
-| ------------- | ------------------- |
-| `pnpm dev`    | 启动开发服务器      |
-| `pnpm build`  | 构建到 `dist/`      |
-| `pnpm type`   | TypeScript 类型检查 |
-| `pnpm lint`   | oxlint 检查         |
-| `pnpm test`   | Vitest 单元测试     |
-| `pnpm format` | oxfmt 格式化        |
+| 命令            | 用途                |
+| --------------- | ------------------- |
+| `pnpm dev`      | 启动开发服务器      |
+| `pnpm build`    | 构建到 `dist/`      |
+| `pnpm type`     | TypeScript 类型检查 |
+| `pnpm lint`     | oxlint 检查         |
+| `pnpm test`     | Vitest 单元测试     |
+| `pnpm test:e2e` | Playwright E2E 测试 |
+| `pnpm format`   | oxfmt 格式化        |
+
+E2E 测试使用 Playwright 和已安装的 Google Chrome。
 
 [rspack.config.ts](rspack.config.ts) 默认连接 `https://api.deepseek.com`。`createConfig({ apiOrigin, devServer })` 支持自定义 API 地址和开发服务器代理。
 
