@@ -104,6 +104,12 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
                       value={`${UNIT_MONEY.format(summary[line].unitPrice)} ${t('usagePerMillionTokens')}`}
                     />
                     <Row label={t('usageTokensUsed')} value={lineValue(summary[line])} />
+                    {line === 'output' && summary.thinkingTokens > 0 ? (
+                      <Row
+                        label={t('usageThinkingTokens')}
+                        value={`${tokens(summary.thinkingTokens)} ${t('usageTokens')}`}
+                      />
+                    ) : null}
                     <Row label={t('usageCost')} value={MONEY.format(summary[line].cost)} />
                   </section>
                 ))}

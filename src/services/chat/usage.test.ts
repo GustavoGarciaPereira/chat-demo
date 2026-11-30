@@ -6,6 +6,7 @@ const usage = {
   cache_creation_input_tokens: 5,
   cache_read_input_tokens: 100,
   output_tokens: 20,
+  output_tokens_details: { thinking_tokens: 7 },
 }
 
 describe('getUsageSummary', () => {
@@ -16,6 +17,7 @@ describe('getUsageSummary', () => {
     expect(summary?.cacheHit).toMatchObject({ tokens: 100, unitPrice: 0.003 })
     expect(summary?.cacheMiss).toMatchObject({ tokens: 15, unitPrice: 0.15 })
     expect(summary?.output).toMatchObject({ tokens: 20, unitPrice: 0.6 })
+    expect(summary?.thinkingTokens).toBe(7)
     expect(summary?.cacheHit.cost).toBeCloseTo(0.0000003, 12)
     expect(summary?.cacheMiss.cost).toBeCloseTo(0.00000225, 12)
     expect(summary?.output.cost).toBeCloseTo(0.000012, 12)

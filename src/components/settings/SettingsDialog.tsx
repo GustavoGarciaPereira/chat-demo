@@ -24,6 +24,7 @@ import {
   setLocale,
   setLocation,
   setThemePreference,
+  setThinkingEffort,
   setTtsVoice,
   useSettings,
   type ThemePreference,
@@ -147,6 +148,12 @@ const SettingsContent = ({
               >
                 <ThemeSetting />
                 <LocaleSetting />
+              </SettingsCard>
+              <SettingsCard
+                title={t('settingsReasoningTitle')}
+                description={t('settingsReasoningDescription')}
+              >
+                <ThinkingEffortSetting />
               </SettingsCard>
               <SettingsCard
                 title={t('settingsVoiceTitle')}
@@ -385,6 +392,30 @@ const TtsVoiceSetting = () => {
             { value: 'tide', label: t('settingsTtsVoiceTide') },
           ]}
           onChange={setTtsVoice}
+        />
+      }
+    />
+  )
+}
+
+/** 深度思考的推理强度：low / high / max */
+const ThinkingEffortSetting = () => {
+  const t = useTranslate()
+  const thinkingEffort = useSettings((state) => state.thinkingEffort)
+  return (
+    <SettingCell
+      label={t('settingsThinkingEffort')}
+      status={null}
+      action={
+        <Select
+          ariaLabel={t('settingsThinkingEffort')}
+          value={thinkingEffort}
+          options={[
+            { value: 'low', label: t('thinkingEffortLow') },
+            { value: 'high', label: t('thinkingEffortHigh') },
+            { value: 'max', label: t('thinkingEffortMax') },
+          ]}
+          onChange={setThinkingEffort}
         />
       }
     />

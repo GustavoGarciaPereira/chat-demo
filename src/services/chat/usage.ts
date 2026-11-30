@@ -33,6 +33,8 @@ export type UsageSummary = {
   cacheHit: UsageLine
   cacheMiss: UsageLine
   output: UsageLine
+  /** 输出中属于思考的 token 数（已包含在 output.tokens 中） */
+  thinkingTokens: number
   totalCost: number
   /** 本轮结束后的上下文 token 数（输入 + 输出） */
   contextTokens: number
@@ -66,6 +68,7 @@ export const getUsageSummary = (
     pricing.cacheMiss
   )
   const output = toLine(usage.output_tokens, pricing.output)
+  const thinkingTokens = usage.output_tokens_details?.thinking_tokens ?? 0
   const contextTokens = cacheHit.tokens + cacheMiss.tokens + output.tokens
   if (contextTokens === 0) {
     return null
@@ -75,6 +78,7 @@ export const getUsageSummary = (
     cacheHit,
     cacheMiss,
     output,
+    thinkingTokens,
     totalCost: cacheHit.cost + cacheMiss.cost + output.cost,
     contextTokens,
     contextWindow,
