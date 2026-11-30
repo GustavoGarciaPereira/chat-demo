@@ -1,9 +1,8 @@
 import { create } from 'zustand'
+import { isLocale, resolveLocale, type Locale } from '../i18n/locales.js'
 import type { ThinkingEffort } from './api/types.js'
 import type { TtsVoice } from './api/speech.js'
 import { normalizeLocation, type UserLocation } from './location.js'
-
-export type Locale = 'zh-CN' | 'en-US' | 'pt-BR'
 
 /** 主题偏好；默认跟随系统 */
 export type ThemePreference = 'light' | 'dark' | 'system'
@@ -61,17 +60,7 @@ export const isChineseBrowser = (): boolean => browserLanguage().startsWith('zh'
 
 const initialLocale = (): Locale => {
   const saved = read(KEYS.locale)
-  if (saved === 'zh-CN' || saved === 'en-US' || saved === 'pt-BR') {
-    return saved
-  }
-  const language = browserLanguage()
-  if (language.startsWith('zh')) {
-    return 'zh-CN'
-  }
-  if (language.startsWith('pt')) {
-    return 'pt-BR'
-  }
-  return 'en-US'
+  return isLocale(saved) ? saved : resolveLocale(browserLanguage())
 }
 
 const initialLocation = (): UserLocation | null => {

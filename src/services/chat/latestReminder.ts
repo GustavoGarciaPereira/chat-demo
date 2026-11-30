@@ -1,7 +1,6 @@
-import { getRegionName, provinces, type UserLocation } from '../location.js'
-import type { Locale } from '../settings.js'
+import { LOCALES, LOCALE_META, type Locale } from '../../i18n/locales.js'
 import { formatDate } from '../../utils/format.js'
-import { translate } from '../../i18n/index.js'
+import { getRegionName, provinces, type UserLocation } from '../location.js'
 
 const locationName = (location: UserLocation | null, locale: Locale): string => {
   if (!location) {
@@ -18,14 +17,19 @@ const locationName = (location: UserLocation | null, locale: Locale): string => 
 const capitalizeWeekday = (weekday: string): string =>
   weekday ? weekday.charAt(0).toUpperCase() + weekday.slice(1) : weekday
 
-/** 应用当前支持的语言名 → Intl locale。新增界面语言时同步更新。 */
-const REMINDER_LOCALES = {
-  English: 'en-US',
-  中文: 'zh-CN',
-  português: 'pt-BR',
-} as const
+/** 界面语言 → 接口接受的 latest_reminder 语言名（区分大小写）。 */
+const REMINDER_LANGUAGES = {
+  'en-US': 'English',
+  'zh-CN': '中文',
+  'pt-BR': 'português',
+} as const satisfies Record<Locale, string>
 
-export type ReminderLanguage = keyof typeof REMINDER_LOCALES
+export type ReminderLanguage = (typeof REMINDER_LANGUAGES)[Locale]
+
+/** 反向映射仅用于校验历史快照里的语言名。 */
+const REMINDER_LOCALES = Object.fromEntries(
+  LOCALES.map((locale) => [REMINDER_LANGUAGES[locale], LOCALE_META[locale].intl])
+) as Record<ReminderLanguage, string>
 export type LatestReminderErrorCode = 'format' | 'date' | 'weekday' | 'platform' | 'language'
 
 export class LatestReminderError extends Error {
@@ -91,13 +95,15 @@ export const createLatestReminder = (
   { locale, location }: { locale: Locale; location: UserLocation | null },
   now = new Date()
 ): string => {
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(now)
+  const weekday = new Intl.DateTimeFormat(LOCALE_META[locale].intl, {
+    weekday: 'long',
+  }).format(now)
   return [
     formatDate(now),
     capitalizeWeekday(weekday),
     locationName(location, locale),
     'Web',
-    translate('latestReminderLanguage'),
+    REMINDER_LANGUAGES[locale],
   ].join(',')
 }
 

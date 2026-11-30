@@ -1,4 +1,4 @@
-import type { Locale } from './settings.js'
+import type { Locale } from '../i18n/locales.js'
 
 export const provinceNames: Record<string, string> = {
   '110000': '北京市',

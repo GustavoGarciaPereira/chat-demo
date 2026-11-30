@@ -29,6 +29,7 @@ import {
   useSettings,
   type ThemePreference,
 } from '../../services/settings.js'
+import { LOCALES, LOCALE_META } from '../../i18n/locales.js'
 import { useTranslate, type TranslationKey, type TranslationMessage } from '../../i18n/index.js'
 import { Button } from '../base/Button.js'
 import { Modal } from '../base/Modal.js'
@@ -363,11 +364,11 @@ const LocaleSetting = () => {
         <Select
           ariaLabel={t('settingsLocalePreference')}
           value={locale}
-          options={[
-            { value: 'zh-CN', label: t('settingsLocaleZhCN'), lang: 'zh-CN' },
-            { value: 'en-US', label: t('settingsLocaleEnUS'), lang: 'en' },
-            { value: 'pt-BR', label: t('settingsLocalePtBR'), lang: 'pt-BR' },
-          ]}
+          options={LOCALES.map((value) => ({
+            value,
+            label: t(LOCALE_META[value].labelKey),
+            lang: LOCALE_META[value].htmlLang,
+          }))}
           onChange={setLocale}
         />
       }

@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import clsx from 'clsx'
-import { formatTokens } from '../../i18n/format.js'
+import { formatMoney, formatTokens, formatUnitPrice } from '../../i18n/format.js'
 import { useTranslate } from '../../i18n/index.js'
 import type { AssistantMessage } from '../../services/chat/types.js'
 import { getUsageSummary, type UsageLine } from '../../services/chat/usage.js'
@@ -10,22 +10,6 @@ import { useAnchoredPosition, useDismiss } from '../base/anchored.js'
 import { IconButton } from '../base/IconButton.js'
 import { IconTokenUsageOutline16 } from '../base/icons.js'
 import styles from './TokenUsageButton.module.css'
-
-/** 金额最多展示 9 位小数，单次请求可能低至 $0.0000x */
-const MONEY = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 9,
-})
-
-/** 单价最多展示 6 位小数，避免多余的尾零 */
-const UNIT_MONEY = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 6,
-})
 
 const LINES = [
   { key: 'usageCacheHit', line: 'cacheHit' },
@@ -62,6 +46,7 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
   }
 
   const tokens = (value: number) => formatTokens(value, locale)
+  const money = (value: number) => formatMoney(value, locale)
   const lineValue = (line: UsageLine) => `${tokens(line.tokens)} ${t('usageTokens')}`
 
   return (
@@ -94,7 +79,7 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
               <div className={styles.header}>
                 <span className={styles.title}>{t('usageQuotaUsed')}</span>
                 <span className={styles.badge}>{t('usageFree')}</span>
-                <span className={styles.total}>{MONEY.format(summary.totalCost)} USD</span>
+                <span className={styles.total}>{money(summary.totalCost)}</span>
               </div>
               <div className={styles.subtitle}>
                 {summary.pricingPeriod === 'peak'
@@ -104,9 +89,7 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
               {summary.cacheHitRate !== null ? (
                 <div className={styles.stats}>
                   <span>{t('usageCacheHitRate', { rate: summary.cacheHitRate })}</span>
-                  <span>
-                    {t('usageCacheSaved', { amount: MONEY.format(summary.cacheSavings) })}
-                  </span>
+                  <span>{t('usageCacheSaved', { amount: money(summary.cacheSavings) })}</span>
                 </div>
               ) : null}
               <div className={styles.groups}>
@@ -115,7 +98,7 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
                     <div className={styles.groupTitle}>{t(key)}</div>
                     <Row
                       label={t('usageUnitPrice')}
-                      value={`${UNIT_MONEY.format(summary[line].unitPrice)} ${t('usagePerMillionTokens')}`}
+                      value={`${formatUnitPrice(summary[line].unitPrice, locale)} ${t('usagePerMillionTokens')}`}
                     />
                     <Row label={t('usageTokensUsed')} value={lineValue(summary[line])} />
                     {line === 'output' && summary.thinkingTokens > 0 ? (
@@ -124,7 +107,7 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
                         value={`${tokens(summary.thinkingTokens)} ${t('usageTokens')}`}
                       />
                     ) : null}
-                    <Row label={t('usageCost')} value={MONEY.format(summary[line].cost)} />
+                    <Row label={t('usageCost')} value={money(summary[line].cost)} />
                   </section>
                 ))}
               </div>

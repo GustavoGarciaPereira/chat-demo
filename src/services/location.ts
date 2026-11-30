@@ -1,5 +1,5 @@
+import { LOCALES, LOCALE_META, type Locale } from '../i18n/locales.js'
 import { cityNames, regionCodes, regionNameOverrides, provinceNames } from './locationData.js'
-import type { Locale } from './settings.js'
 
 export { regionCodes } from './locationData.js'
 
@@ -18,11 +18,12 @@ export type UserLocation = {
 }
 
 const regions = new Set(regionCodes)
-const regionNames = {
-  'zh-CN': new Intl.DisplayNames(['zh-CN'], { type: 'region' }),
-  'en-US': new Intl.DisplayNames(['en-US'], { type: 'region' }),
-  'pt-BR': new Intl.DisplayNames(['pt-BR'], { type: 'region' }),
-}
+const regionNames = Object.fromEntries(
+  LOCALES.map((locale) => [
+    locale,
+    new Intl.DisplayNames([LOCALE_META[locale].intl], { type: 'region' }),
+  ])
+) as Record<Locale, Intl.DisplayNames>
 
 export const getRegionName = (code: string, locale: Locale): string =>
   regions.has(code)
