@@ -1,5 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
+import clsx from 'clsx'
+import { formatTokens } from '../../i18n/format.js'
 import { useTranslate } from '../../i18n/index.js'
 import type { AssistantMessage } from '../../services/chat/types.js'
 import { getUsageSummary, type UsageLine } from '../../services/chat/usage.js'
@@ -25,12 +27,6 @@ const UNIT_MONEY = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 6,
 })
 
-const TOKEN_FORMATS = {
-  'zh-CN': new Intl.NumberFormat('zh-CN'),
-  'en-US': new Intl.NumberFormat('en-US'),
-  'pt-BR': new Intl.NumberFormat('pt-BR'),
-}
-
 const LINES = [
   { key: 'usageCacheHit', line: 'cacheHit' },
   { key: 'usageCacheMiss', line: 'cacheMiss' },
@@ -52,7 +48,9 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
   const t = useTranslate()
   const locale = useSettings((state) => state.locale)
   const [open, setOpen] = useState(false)
-  const summary = message.usage ? getUsageSummary(message.usage, message.model) : null
+  const summary = message.usage
+    ? getUsageSummary(message.usage, message.model, message.createdAt)
+    : null
   const { anchorRef, floatingRef, position } = useAnchoredPosition<HTMLSpanElement, HTMLDivElement>(
     open,
     { side: 'top', align: 'end', offset: 8, maxHeight: 520, minSpace: 400 }
@@ -63,7 +61,7 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
     return null
   }
 
-  const tokens = (value: number) => TOKEN_FORMATS[locale].format(value)
+  const tokens = (value: number) => formatTokens(value, locale)
   const lineValue = (line: UsageLine) => `${tokens(line.tokens)} ${t('usageTokens')}`
 
   return (
@@ -76,7 +74,11 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
           aria-label={t('tokenUsage')}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className={open ? styles.active : undefined}
+          className={clsx(
+            open && styles.active,
+            summary.contextLevel === 'warning' && styles.warning,
+            summary.contextLevel === 'critical' && styles.critical
+          )}
           onClick={() => setOpen((value) => !value)}
         />
       </span>
@@ -94,7 +96,19 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
                 <span className={styles.badge}>{t('usageFree')}</span>
                 <span className={styles.total}>{MONEY.format(summary.totalCost)} USD</span>
               </div>
-              <div className={styles.subtitle}>{t('usageEstimatedOffPeak')}</div>
+              <div className={styles.subtitle}>
+                {summary.pricingPeriod === 'peak'
+                  ? t('usagePeakPricing')
+                  : t('usageOffPeakPricing')}
+              </div>
+              {summary.cacheHitRate !== null ? (
+                <div className={styles.stats}>
+                  <span>{t('usageCacheHitRate', { rate: summary.cacheHitRate })}</span>
+                  <span>
+                    {t('usageCacheSaved', { amount: MONEY.format(summary.cacheSavings) })}
+                  </span>
+                </div>
+              ) : null}
               <div className={styles.groups}>
                 {LINES.map(({ key, line }) => (
                   <section key={key} className={styles.group}>
@@ -115,7 +129,11 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
                 ))}
               </div>
               <div
-                className={styles.footer}
+                className={clsx(
+                  styles.footer,
+                  summary.contextLevel === 'warning' && styles.footerWarning,
+                  summary.contextLevel === 'critical' && styles.footerCritical
+                )}
                 title={
                   summary.contextWindow > 0
                     ? `${tokens(summary.contextTokens)} / ${tokens(summary.contextWindow)}`
@@ -131,6 +149,21 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
                   {t('usageContextUsed')}: {summary.contextPercent}%
                 </span>
               </div>
+              {summary.contextLevel !== 'normal' ? (
+                <p
+                  className={clsx(
+                    styles.hint,
+                    summary.contextLevel === 'critical' ? styles.hintCritical : styles.hintWarning
+                  )}
+                >
+                  {t(
+                    summary.contextLevel === 'critical'
+                      ? 'usageContextCritical'
+                      : 'usageContextWarning',
+                    { percent: summary.contextPercent }
+                  )}
+                </p>
+              ) : null}
             </div>,
             document.body
           )

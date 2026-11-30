@@ -45,7 +45,8 @@ export const pt = {
   tokenUsage: 'Uso de tokens',
   usageQuotaUsed: 'Cota utilizada',
   usageFree: 'Grátis',
-  usageEstimatedOffPeak: 'Estimado com tarifas fora de pico',
+  usagePeakPricing: 'Estimado com tarifas de pico',
+  usageOffPeakPricing: 'Estimado com tarifas fora de pico',
   usageCacheHit: 'Entrada · Acerto no cache',
   usageCacheMiss: 'Entrada · Falha no cache',
   usageOutput: 'Saída',
@@ -55,6 +56,12 @@ export const pt = {
   usageCost: 'Custo',
   usagePerMillionTokens: '/ 1M tokens',
   usageContextUsed: 'Contexto usado até este turno',
+  usageCacheHitRate: 'Acerto no cache {rate}%',
+  usageCacheSaved: 'Economia {amount}',
+  usageContextWarning:
+    'O contexto está {percent}% cheio. Inicie uma nova conversa em breve para manter os turnos antigos disponíveis.',
+  usageContextCritical:
+    'O contexto está {percent}% cheio. Inicie uma nova conversa para evitar perder turnos ou respostas truncadas.',
   usageTokens: 'tokens',
   changeApiKey: 'Alterar chave de API',
   topUp: 'Adicionar créditos',

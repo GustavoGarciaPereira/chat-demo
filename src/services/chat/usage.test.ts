@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getUsageSummary } from './usage.js'
+import { getPricingPeriod, getUsageSummary } from './usage.js'
 
 const usage = {
   input_tokens: 10,
@@ -9,11 +9,27 @@ const usage = {
   output_tokens_details: { thinking_tokens: 7 },
 }
 
+/** 2026-11-29 23:00 UTC，错峰窗口内。 */
+const OFF_PEAK = Date.UTC(2026, 10, 29, 23, 0)
+/** 2026-11-29 12:00 UTC，高峰时段。 */
+const PEAK = Date.UTC(2026, 10, 29, 12, 0)
+
+describe('getPricingPeriod', () => {
+  it('uses the off-peak window from 16:30 to 00:30 UTC', () => {
+    expect(getPricingPeriod(Date.UTC(2026, 10, 29, 16, 29))).toBe('peak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 29, 16, 30))).toBe('offPeak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 29, 23, 59))).toBe('offPeak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 0, 29))).toBe('offPeak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 0, 30))).toBe('peak')
+  })
+})
+
 describe('getUsageSummary', () => {
-  it('splits cache hit, cache miss and output costs', () => {
-    const summary = getUsageSummary(usage, 'deepseek-flash')
+  it('splits cache hit, cache miss and output costs at off-peak prices', () => {
+    const summary = getUsageSummary(usage, 'deepseek-flash', OFF_PEAK)
 
     expect(summary).not.toBeNull()
+    expect(summary?.pricingPeriod).toBe('offPeak')
     expect(summary?.cacheHit).toMatchObject({ tokens: 100, unitPrice: 0.003 })
     expect(summary?.cacheMiss).toMatchObject({ tokens: 15, unitPrice: 0.15 })
     expect(summary?.output).toMatchObject({ tokens: 20, unitPrice: 0.6 })
@@ -22,6 +38,24 @@ describe('getUsageSummary', () => {
     expect(summary?.cacheMiss.cost).toBeCloseTo(0.00000225, 12)
     expect(summary?.output.cost).toBeCloseTo(0.000012, 12)
     expect(summary?.totalCost).toBeCloseTo(0.00001455, 12)
+  })
+
+  it('doubles the price during peak hours', () => {
+    const summary = getUsageSummary(usage, 'deepseek-flash', PEAK)
+
+    expect(summary?.pricingPeriod).toBe('peak')
+    expect(summary?.cacheHit.unitPrice).toBe(0.006)
+    expect(summary?.cacheMiss.unitPrice).toBe(0.3)
+    expect(summary?.output.unitPrice).toBe(1.2)
+    expect(summary?.totalCost).toBeCloseTo(0.0000291, 12)
+  })
+
+  it('reports the cache hit rate and savings against the miss price', () => {
+    const summary = getUsageSummary(usage, 'deepseek-flash', OFF_PEAK)
+
+    // 100 次命中 /（10 未命中 + 5 写入缓存 + 100 命中）
+    expect(summary?.cacheHitRate).toBe(87)
+    expect(summary?.cacheSavings).toBeCloseTo(0.0000147, 12)
   })
 
   it('computes the context percentage against the 1M window', () => {
@@ -33,15 +67,37 @@ describe('getUsageSummary', () => {
         cache_creation_input_tokens: 0,
         output_tokens: 0,
       },
-      'deepseek-flash'
+      'deepseek-flash',
+      OFF_PEAK
     )
 
     expect(summary?.contextTokens).toBe(524288)
     expect(summary?.contextPercent).toBe(50)
+    expect(summary?.contextLevel).toBe('normal')
+  })
+
+  it('warns at 70% and becomes critical at 90%', () => {
+    const atPercent = (tokens: number) =>
+      getUsageSummary(
+        {
+          ...usage,
+          cache_read_input_tokens: tokens,
+          input_tokens: 0,
+          cache_creation_input_tokens: 0,
+          output_tokens: 0,
+        },
+        'deepseek-flash',
+        OFF_PEAK
+      )
+
+    expect(atPercent(734_004)?.contextPercent).toBe(70)
+    expect(atPercent(734_004)?.contextLevel).toBe('warning')
+    expect(atPercent(943_719)?.contextPercent).toBe(90)
+    expect(atPercent(943_719)?.contextLevel).toBe('critical')
   })
 
   it('hides unsupported models and empty usage', () => {
-    expect(getUsageSummary(usage, 'deepseek-v4-pro')).toBeNull()
+    expect(getUsageSummary(usage, 'deepseek-v4-pro', OFF_PEAK)).toBeNull()
     expect(
       getUsageSummary(
         {
@@ -50,7 +106,8 @@ describe('getUsageSummary', () => {
           cache_read_input_tokens: 0,
           output_tokens: 0,
         },
-        'deepseek-flash'
+        'deepseek-flash',
+        OFF_PEAK
       )
     ).toBeNull()
   })

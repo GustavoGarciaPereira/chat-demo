@@ -45,7 +45,8 @@ export const en = {
   tokenUsage: 'Token usage',
   usageQuotaUsed: 'Quota used',
   usageFree: 'Free',
-  usageEstimatedOffPeak: 'Estimated with off-peak pricing',
+  usagePeakPricing: 'Estimated with peak pricing',
+  usageOffPeakPricing: 'Estimated with off-peak pricing',
   usageCacheHit: 'Input · Cache hit',
   usageCacheMiss: 'Input · Cache miss',
   usageOutput: 'Output',
@@ -55,6 +56,12 @@ export const en = {
   usageCost: 'Cost',
   usagePerMillionTokens: '/ 1M tokens',
   usageContextUsed: 'Context used through this turn',
+  usageCacheHitRate: 'Cache hit {rate}%',
+  usageCacheSaved: 'Saved {amount}',
+  usageContextWarning:
+    'Context is {percent}% full. Start a new conversation soon to keep older turns available.',
+  usageContextCritical:
+    'Context is {percent}% full. Start a new conversation to avoid dropped turns or truncated answers.',
   usageTokens: 'tokens',
   changeApiKey: 'Change API Key',
   topUp: 'Top up',
