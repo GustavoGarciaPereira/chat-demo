@@ -52,4 +52,45 @@ describe('readServerSentEvents', () => {
 
     expect(events).toEqual([{ event: 'message', data: 'olá 👋', lastEventId: '' }])
   })
+
+  it('cancels the reader when the signal aborts', async () => {
+    let cancelled = false
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('data: one\n\n'))
+      },
+      cancel() {
+        cancelled = true
+      },
+    })
+    const controller = new AbortController()
+    const iterator = readServerSentEvents(stream, controller.signal)
+
+    expect(await iterator.next()).toEqual({
+      value: { event: 'message', data: 'one', lastEventId: '' },
+      done: false,
+    })
+    const next = iterator.next()
+    controller.abort()
+    await next
+    expect(cancelled).toBe(true)
+  })
+
+  it('cancels the reader when the consumer stops early', async () => {
+    let cancelled = false
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('data: one\n\ndata: two\n\n'))
+      },
+      cancel() {
+        cancelled = true
+      },
+    })
+    const iterator = readServerSentEvents(stream)
+
+    await iterator.next()
+    await iterator.return(undefined)
+
+    expect(cancelled).toBe(true)
+  })
 })
