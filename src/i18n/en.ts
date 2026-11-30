@@ -212,6 +212,13 @@ export const en = {
   search: 'Search',
   searchOptionDescription: 'Search the web when needed',
   composerOptions: 'Options',
+  modelLabel: 'Model',
+  modelFlash: 'Flash',
+  modelFlashDescription: 'Fast and economical',
+  modelV4Pro: 'V4 Pro',
+  modelV4ProDescription: 'Stronger reasoning, higher cost',
+  modelVisionUnsupported:
+    'V4 Pro does not accept image attachments. Switch to Flash or remove the images.',
   uploadFile: 'Upload files',
   chatInputStopButtonTooltip: 'Stop',
   uploadMaxMBSize: 'File exceeds the size limit ({size} MB). Please adjust and try again.',

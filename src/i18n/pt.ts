@@ -215,6 +215,13 @@ export const pt = {
   search: 'Busca',
   searchOptionDescription: 'Pesquise na web quando precisar',
   composerOptions: 'Opções',
+  modelLabel: 'Modelo',
+  modelFlash: 'Flash',
+  modelFlashDescription: 'Rápido e econômico',
+  modelV4Pro: 'V4 Pro',
+  modelV4ProDescription: 'Raciocínio mais forte, custo maior',
+  modelVisionUnsupported:
+    'O V4 Pro não aceita anexos de imagem. Troque para o Flash ou remova as imagens.',
   uploadFile: 'Enviar arquivos',
   chatInputStopButtonTooltip: 'Parar',
   uploadMaxMBSize: 'O arquivo excede o limite de tamanho ({size} MB). Ajuste e tente novamente.',

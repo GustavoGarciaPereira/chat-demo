@@ -1,9 +1,6 @@
 import type { ChatModel, MessageUsage } from '../api/types.js'
 
-/**
- * 每百万 token 的价格（美元）。当前应用固定使用 deepseek-flash；
- * 没有价格数据的模型不展示用量卡片。
- */
+/** 每百万 token 的价格（美元）；没有价格数据的模型不展示用量卡片。 */
 type ModelPricing = {
   cacheHit: number
   cacheMiss: number
@@ -12,22 +9,22 @@ type ModelPricing = {
 
 export type PricingPeriod = 'peak' | 'offPeak'
 
-/**
- * DeepSeek 的错峰优惠窗口为 UTC 16:30–00:30，窗口内按五折计价。
- * 当前应用只有一个模型，因此这里只维护两套价格表。
- */
-const PRICING: Record<PricingPeriod, Partial<Record<ChatModel, ModelPricing>>> = {
+/** 官方价格：错峰价为高峰价的一半；两个模型都支持 1M 上下文。 */
+const PRICING: Record<PricingPeriod, Record<ChatModel, ModelPricing>> = {
   peak: {
     'deepseek-flash': { cacheHit: 0.006, cacheMiss: 0.3, output: 1.2 },
+    'deepseek-v4-pro': { cacheHit: 0.044, cacheMiss: 1.32, output: 3.96 },
   },
   offPeak: {
     'deepseek-flash': { cacheHit: 0.003, cacheMiss: 0.15, output: 0.6 },
+    'deepseek-v4-pro': { cacheHit: 0.022, cacheMiss: 0.66, output: 1.98 },
   },
 }
 
 /** 模型上下文窗口（token），用于计算本轮结束后的上下文占用。 */
-const CONTEXT_WINDOW: Partial<Record<ChatModel, number>> = {
+const CONTEXT_WINDOW: Record<ChatModel, number> = {
   'deepseek-flash': 1_048_576,
+  'deepseek-v4-pro': 1_048_576,
 }
 
 const TOKENS_PER_MILLION = 1_000_000
@@ -36,8 +33,11 @@ const TOKENS_PER_MILLION = 1_000_000
 const CONTEXT_WARNING_PERCENT = 70
 const CONTEXT_CRITICAL_PERCENT = 90
 
-const OFF_PEAK_START_MINUTES = 16 * 60 + 30
-const OFF_PEAK_END_MINUTES = 30
+/** UTC 工作日的高峰时段；其余时间和周末都按错峰计价。 */
+const PEAK_WINDOWS = [
+  [1 * 60, 4 * 60],
+  [6 * 60, 10 * 60],
+] as const
 
 export type UsageLine = {
   tokens: number
@@ -75,11 +75,19 @@ const toLine = (tokens: number, unitPrice: number): UsageLine => ({
   cost: (tokens / TOKENS_PER_MILLION) * unitPrice,
 })
 
-/** 判断某个时刻是否处于 UTC 16:30–00:30 的错峰窗口。 */
+/**
+ * 判断某个时刻是否处于 UTC 高峰窗口：周一至周五 01:00–04:00、06:00–10:00。
+ * 中国法定节假日未单独建模，节假日会按高峰价保守估算。
+ */
 export const getPricingPeriod = (at: number | Date = Date.now()): PricingPeriod => {
   const date = typeof at === 'number' ? new Date(at) : at
+  const day = date.getUTCDay()
+  if (day === 0 || day === 6) {
+    return 'offPeak'
+  }
   const minutes = date.getUTCHours() * 60 + date.getUTCMinutes()
-  return minutes >= OFF_PEAK_START_MINUTES || minutes < OFF_PEAK_END_MINUTES ? 'offPeak' : 'peak'
+  const peak = PEAK_WINDOWS.some(([start, end]) => minutes >= start && minutes < end)
+  return peak ? 'peak' : 'offPeak'
 }
 
 const getContextLevel = (percent: number): ContextLevel => {

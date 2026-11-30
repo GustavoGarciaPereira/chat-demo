@@ -9,18 +9,24 @@ const usage = {
   output_tokens_details: { thinking_tokens: 7 },
 }
 
-/** 2026-11-29 23:00 UTC，错峰窗口内。 */
+/** 2026-11-29 23:00 UTC，周日，属于错峰。 */
 const OFF_PEAK = Date.UTC(2026, 10, 29, 23, 0)
-/** 2026-11-29 12:00 UTC，高峰时段。 */
-const PEAK = Date.UTC(2026, 10, 29, 12, 0)
+/** 2026-11-30 02:00 UTC，周一，属于高峰。 */
+const PEAK = Date.UTC(2026, 10, 30, 2, 0)
 
 describe('getPricingPeriod', () => {
-  it('uses the off-peak window from 16:30 to 00:30 UTC', () => {
-    expect(getPricingPeriod(Date.UTC(2026, 10, 29, 16, 29))).toBe('peak')
-    expect(getPricingPeriod(Date.UTC(2026, 10, 29, 16, 30))).toBe('offPeak')
-    expect(getPricingPeriod(Date.UTC(2026, 10, 29, 23, 59))).toBe('offPeak')
-    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 0, 29))).toBe('offPeak')
-    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 0, 30))).toBe('peak')
+  it('uses the weekday peak windows and treats weekends as off-peak', () => {
+    // 2026-11-30 is a Monday.
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 0, 59))).toBe('offPeak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 1, 0))).toBe('peak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 3, 59))).toBe('peak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 4, 0))).toBe('offPeak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 6, 0))).toBe('peak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 9, 59))).toBe('peak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 10, 0))).toBe('offPeak')
+    // 2026-11-29 is a Sunday, 2026-12-05 is a Saturday.
+    expect(getPricingPeriod(Date.UTC(2026, 10, 29, 2, 0))).toBe('offPeak')
+    expect(getPricingPeriod(Date.UTC(2026, 11, 5, 2, 0))).toBe('offPeak')
   })
 })
 
@@ -48,6 +54,18 @@ describe('getUsageSummary', () => {
     expect(summary?.cacheMiss.unitPrice).toBe(0.3)
     expect(summary?.output.unitPrice).toBe(1.2)
     expect(summary?.totalCost).toBeCloseTo(0.0000291, 12)
+  })
+
+  it('applies the Pro prices while keeping the same context window', () => {
+    const summary = getUsageSummary(usage, 'deepseek-v4-pro', OFF_PEAK)
+
+    expect(summary?.pricingPeriod).toBe('offPeak')
+    expect(summary?.cacheHit.unitPrice).toBe(0.022)
+    expect(summary?.cacheMiss.unitPrice).toBe(0.66)
+    expect(summary?.output.unitPrice).toBe(1.98)
+    expect(summary?.totalCost).toBeCloseTo(0.0000517, 12)
+    expect(summary?.cacheSavings).toBeCloseTo(0.0000638, 12)
+    expect(summary?.contextWindow).toBe(1_048_576)
   })
 
   it('reports the cache hit rate and savings against the miss price', () => {
@@ -96,8 +114,9 @@ describe('getUsageSummary', () => {
     expect(atPercent(943_719)?.contextLevel).toBe('critical')
   })
 
-  it('hides unsupported models and empty usage', () => {
-    expect(getUsageSummary(usage, 'deepseek-v4-pro', OFF_PEAK)).toBeNull()
+  it('hides missing models and empty usage', () => {
+    expect(getUsageSummary(usage, null, OFF_PEAK)).toBeNull()
+    expect(getUsageSummary(usage, 'unknown' as never, OFF_PEAK)).toBeNull()
     expect(
       getUsageSummary(
         {

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import clsx from 'clsx'
 import { useTranslate } from '../../i18n/index.js'
-import { setSearch, setThinking, useSettings } from '../../services/settings.js'
+import { DEFAULT_MODEL, MODEL_INFO, MODELS } from '../../services/api/models.js'
+import { setModel, setSearch, setThinking, useSettings } from '../../services/settings.js'
 import { useAnchoredPosition, useDismiss } from '../base/anchored.js'
 import {
   IconGlobeLanguageOutline14,
@@ -45,13 +46,14 @@ export const ComposerOptions = () => {
   const t = useTranslate()
   const thinking = useSettings((state) => state.thinking)
   const search = useSettings((state) => state.search)
+  const model = useSettings((state) => state.model)
   const [open, setOpen] = useState(false)
   const { anchorRef, floatingRef, position } = useAnchoredPosition<
     HTMLButtonElement,
     HTMLDivElement
   >(open, { side: 'top', align: 'start', offset: 8, maxHeight: 320, minSpace: 120 })
   useDismiss(open, [anchorRef, floatingRef], () => setOpen(false))
-  const active = thinking || search
+  const active = thinking || search || model !== DEFAULT_MODEL
 
   return (
     <>
@@ -77,6 +79,22 @@ export const ComposerOptions = () => {
               role="dialog"
               aria-label={t('composerOptions')}
             >
+              <div className={styles.title}>{t('modelLabel')}</div>
+              <div className={styles.models} role="group" aria-label={t('modelLabel')}>
+                {MODELS.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={value === model}
+                    className={clsx(styles.model, value === model && styles.modelActive)}
+                    onClick={() => setModel(value)}
+                  >
+                    <span className={styles.modelName}>{t(MODEL_INFO[value].labelKey)}</span>
+                    <span className={styles.modelHint}>{t(MODEL_INFO[value].descriptionKey)}</span>
+                  </button>
+                ))}
+              </div>
+              <div className={styles.separator} />
               <div className={styles.title}>{t('composerOptions')}</div>
               <OptionRow
                 icon={<IconThinkOutline14 />}

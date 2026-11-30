@@ -59,7 +59,7 @@ Este demo é pensado para uso local e avaliação. A chave de API fica no localS
 
 [rspack.config.ts](rspack.config.ts) usa `https://api.deepseek.com` por padrão. Use `createConfig({ apiOrigin, devServer })` para personalizar a origem da API e o proxy do servidor de desenvolvimento.
 
-O chat usa `deepseek-flash` por padrão, por meio das APIs Messages / Files compatíveis com Anthropic. Os recursos de voz usam endpoints ASR / TTS. As requisições incluem extensões para busca, leitura de links, títulos e `latest_reminder`, então o serviço configurado precisa oferecer suporte às capacidades correspondentes. Os formatos de anexo aceitos são determinados pela validação do servidor.
+O chat usa `deepseek-flash` por padrão e pode alternar para `deepseek-v4-pro` nas opções do campo de mensagem para um raciocínio mais forte; o Pro aceita apenas texto. Ambos usam as APIs Messages / Files compatíveis com Anthropic. Os recursos de voz usam endpoints ASR / TTS. As requisições incluem extensões para busca, leitura de links, títulos e `latest_reminder`, então o serviço configurado precisa oferecer suporte às capacidades correspondentes. Os formatos de anexo aceitos são determinados pela validação do servidor.
 
 ```text
 src/

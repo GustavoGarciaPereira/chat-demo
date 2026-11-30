@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import clsx from 'clsx'
 import { formatMoney, formatTokens, formatUnitPrice } from '../../i18n/format.js'
 import { useTranslate } from '../../i18n/index.js'
+import { MODEL_INFO } from '../../services/api/models.js'
 import type { AssistantMessage } from '../../services/chat/types.js'
 import { getUsageSummary, type UsageLine } from '../../services/chat/usage.js'
 import { useSettings } from '../../services/settings.js'
@@ -48,6 +49,8 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
   const tokens = (value: number) => formatTokens(value, locale)
   const money = (value: number) => formatMoney(value, locale)
   const lineValue = (line: UsageLine) => `${tokens(line.tokens)} ${t('usageTokens')}`
+  const modelLabel =
+    message.model && MODEL_INFO[message.model] ? t(MODEL_INFO[message.model].labelKey) : null
 
   return (
     <>
@@ -82,6 +85,7 @@ export const TokenUsageButton = ({ message }: { message: AssistantMessage }) => 
                 <span className={styles.total}>{money(summary.totalCost)}</span>
               </div>
               <div className={styles.subtitle}>
+                {modelLabel ? `${modelLabel} · ` : ''}
                 {summary.pricingPeriod === 'peak'
                   ? t('usagePeakPricing')
                   : t('usageOffPeakPricing')}

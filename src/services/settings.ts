@@ -1,19 +1,21 @@
 import { create } from 'zustand'
 import { isLocale, resolveLocale, type Locale } from '../i18n/locales.js'
-import type { ThinkingEffort } from './api/types.js'
+import { DEFAULT_MODEL, isChatModel } from './api/models.js'
+import type { ChatModel, ThinkingEffort } from './api/types.js'
 import type { TtsVoice } from './api/speech.js'
 import { normalizeLocation, type UserLocation } from './location.js'
 
 /** 主题偏好；默认跟随系统 */
 export type ThemePreference = 'light' | 'dark' | 'system'
 
-/** 本机设置，存 localStorage：API Key、语言、主题、位置、朗读音色、深度思考、推理强度与智能搜索开关、侧边栏收起状态 */
+/** 本机设置，存 localStorage：API Key、语言、主题、位置、朗读音色、模型、深度思考、推理强度与智能搜索开关、侧边栏收起状态 */
 type Settings = {
   apiKey: string | null
   locale: Locale
   themePreference: ThemePreference
   location: UserLocation | null
   ttsVoice: TtsVoice
+  model: ChatModel
   thinking: boolean
   thinkingEffort: ThinkingEffort
   search: boolean
@@ -26,6 +28,7 @@ const KEYS = {
   location: 'chat-demo:location',
   themePreference: 'chat-demo:theme-preference',
   ttsVoice: 'chat-demo:tts-voice',
+  model: 'chat-demo:model',
   thinking: 'chat-demo:thinking',
   thinkingEffort: 'chat-demo:thinking-effort',
   search: 'chat-demo:search',
@@ -94,12 +97,19 @@ const initialThinkingEffort = (): ThinkingEffort => {
   return saved === 'low' || saved === 'max' ? saved : 'high'
 }
 
+/** 未保存过时使用更快的 Flash；旧值或未知值回退到默认模型 */
+const initialModel = (): ChatModel => {
+  const saved = read(KEYS.model)
+  return isChatModel(saved) ? saved : DEFAULT_MODEL
+}
+
 export const useSettings = create<Settings>(() => ({
   apiKey: read(KEYS.apiKey),
   locale: initialLocale(),
   location: initialLocation(),
   themePreference: initialThemePreference(),
   ttsVoice: initialTtsVoice(),
+  model: initialModel(),
   thinking: read(KEYS.thinking) === 'true',
   thinkingEffort: initialThinkingEffort(),
   search: read(KEYS.search) === 'true',
@@ -130,6 +140,11 @@ export const setTtsVoice = (ttsVoice: TtsVoice) => {
 export const setApiKey = (apiKey: string | null) => {
   write(KEYS.apiKey, apiKey)
   useSettings.setState({ apiKey })
+}
+
+export const setModel = (model: ChatModel) => {
+  write(KEYS.model, model)
+  useSettings.setState({ model })
 }
 
 export const setThinking = (thinking: boolean) => {
