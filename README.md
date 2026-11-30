@@ -64,6 +64,8 @@ This demo is intended for local use and evaluation. The API key is stored unencr
 
 The E2E suite uses Playwright with the installed Google Chrome.
 
+After changing the province or city data, run `pnpm generate:locations` to refresh the English and Portuguese labels.
+
 [rspack.config.ts](rspack.config.ts) uses `https://api.deepseek.com` by default. Use `createConfig({ apiOrigin, devServer })` to customize the API origin and development server proxy.
 
 Chat uses `deepseek-flash` by default through Anthropic-compatible Messages / Files APIs. Speech features use ASR / TTS endpoints. Requests include extensions for search, link reading, titles, and `latest_reminder`, so the configured service must support the corresponding capabilities. Supported attachment formats are determined by server-side validation.

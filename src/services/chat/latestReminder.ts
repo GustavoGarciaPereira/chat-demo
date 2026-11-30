@@ -1,15 +1,15 @@
 import { LOCALES, LOCALE_META, type Locale } from '../../i18n/locales.js'
 import { formatDate } from '../../utils/format.js'
-import { getRegionName, provinces, type UserLocation } from '../location.js'
+import { getCityName, getProvinceName, getRegionName, type UserLocation } from '../location.js'
 
 const locationName = (location: UserLocation | null, locale: Locale): string => {
   if (!location) {
     return ''
   }
-  if (location.region === 'CN' && locale === 'zh-CN') {
-    const province = provinces.find((item) => item.code === location.province)
-    const city = province?.cities.find((item) => item.code === location.city)
-    return city?.name ?? province?.name ?? getRegionName('CN', locale)
+  if (location.region === 'CN') {
+    const city = location.city ? getCityName(location.city, locale) : ''
+    const province = location.province ? getProvinceName(location.province, locale) : ''
+    return city || province || getRegionName('CN', locale)
   }
   return getRegionName(location.region, locale)
 }

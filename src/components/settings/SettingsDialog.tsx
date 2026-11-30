@@ -18,7 +18,13 @@ import {
 } from '../../services/chat/backup.js'
 import { useIsMobile } from '../../app/viewport.js'
 import { useChatStore } from '../../services/chat/store.js'
-import { regionCodes, getRegionName, provinces } from '../../services/location.js'
+import {
+  getCityName,
+  getProvinceName,
+  getRegionName,
+  provinces,
+  regionCodes,
+} from '../../services/location.js'
 import {
   isChineseBrowser,
   setLocale,
@@ -312,7 +318,10 @@ const LocationSetting = () => {
                 className={styles.provinceSelect}
                 value={province?.code ?? ''}
                 placeholder={t('settingsLocationProvince')}
-                options={provinces.map((item) => ({ value: item.code, label: item.name }))}
+                options={provinces.map((item) => ({
+                  value: item.code,
+                  label: getProvinceName(item.code, locale),
+                }))}
                 onChange={(value) => {
                   if (value !== province?.code) {
                     setLocation({ region: 'CN', province: value })
@@ -326,7 +335,10 @@ const LocationSetting = () => {
                 disabled={!province?.cities.length}
                 placeholder={t('settingsLocationCity')}
                 options={
-                  province?.cities.map((item) => ({ value: item.code, label: item.name })) ?? []
+                  province?.cities.map((item) => ({
+                    value: item.code,
+                    label: getCityName(item.code, locale),
+                  })) ?? []
                 }
                 onChange={(value) => {
                   if (province) {

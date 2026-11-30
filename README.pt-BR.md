@@ -64,6 +64,8 @@ Este demo é pensado para uso local e avaliação. A chave de API fica no localS
 
 Os testes E2E usam Playwright com o Google Chrome instalado.
 
+Após alterar os dados de províncias ou cidades, execute `pnpm generate:locations` para atualizar os nomes em inglês e português.
+
 [rspack.config.ts](rspack.config.ts) usa `https://api.deepseek.com` por padrão. Use `createConfig({ apiOrigin, devServer })` para personalizar a origem da API e o proxy do servidor de desenvolvimento.
 
 O chat usa `deepseek-flash` por padrão, por meio das APIs Messages / Files compatíveis com Anthropic. Os recursos de voz usam endpoints ASR / TTS. As requisições incluem extensões para busca, leitura de links, títulos e `latest_reminder`, então o serviço configurado precisa oferecer suporte às capacidades correspondentes. Os formatos de anexo aceitos são determinados pela validação do servidor.

@@ -12,7 +12,8 @@
     "lint": "oxlint src e2e rspack.config.ts playwright.config.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "format": "oxfmt --write ."
+    "format": "oxfmt --write .",
+    "generate:locations": "node scripts/generate-location-names.mjs"
   },
   "dependencies": {
     "@types/katex": "^0.16.5",
@@ -45,6 +46,7 @@
     "@types/node": "22.20.7",
     "oxfmt": "0.48.0",
     "oxlint": "1.63.0",
+    "pinyin-pro": "3.29.5",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }

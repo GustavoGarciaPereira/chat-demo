@@ -1,5 +1,6 @@
 import { LOCALES, LOCALE_META, type Locale } from '../i18n/locales.js'
 import { cityNames, regionCodes, regionNameOverrides, provinceNames } from './locationData.js'
+import { localizedCityNames, localizedProvinceNames } from './locationData.localized.js'
 
 export { regionCodes } from './locationData.js'
 
@@ -29,6 +30,18 @@ export const getRegionName = (code: string, locale: Locale): string =>
   regions.has(code)
     ? (regionNameOverrides[locale][code] ?? regionNames[locale].of(code) ?? code)
     : ''
+
+/** 省/直辖市名称；非中文界面使用翻译或拼音回退。 */
+export const getProvinceName = (code: string, locale: Locale): string =>
+  locale === 'zh-CN'
+    ? (provinceNames[code] ?? '')
+    : (localizedProvinceNames[locale][code] ?? provinceNames[code] ?? '')
+
+/** 城市名称；非中文界面使用翻译或拼音回退。 */
+export const getCityName = (code: string, locale: Locale): string =>
+  locale === 'zh-CN'
+    ? (cityNames[code] ?? '')
+    : (localizedCityNames[locale][code] ?? cityNames[code] ?? '')
 
 export const normalizeLocation = (value: unknown): UserLocation | null => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {

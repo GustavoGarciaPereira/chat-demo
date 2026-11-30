@@ -37,6 +37,27 @@ describe('createLatestReminder', () => {
       '2026-11-29,星期日,,Web,中文'
     )
   })
+
+  it('localizes Chinese locations for non-Chinese locales', () => {
+    expect(
+      createLatestReminder(
+        { locale: 'en-US', location: { region: 'CN', province: '110000', city: '110100' } },
+        DATE
+      )
+    ).toBe('2026-11-29,Sunday,Beijing,Web,English')
+    expect(
+      createLatestReminder(
+        { locale: 'pt-BR', location: { region: 'CN', province: '310000' } },
+        DATE
+      )
+    ).toBe('2026-11-29,Domingo,Xangai,Web,português')
+    expect(
+      createLatestReminder(
+        { locale: 'zh-CN', location: { region: 'CN', province: '310000' } },
+        DATE
+      )
+    ).toBe('2026-11-29,星期日,上海市,Web,中文')
+  })
 })
 
 describe('normalizeLatestReminder', () => {
