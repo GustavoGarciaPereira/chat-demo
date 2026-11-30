@@ -1,6 +1,6 @@
 # chat-demo
 
-English | [简体中文](README.zh-CN.md)
+English | [简体中文](README.zh-CN.md) | [Português (Brasil)](README.pt-BR.md)
 
 A static chat demo powered by the DeepSeek API. No application backend is required: the browser connects directly to the configured API service.
 
@@ -41,7 +41,11 @@ Your API key and settings are stored in the browser's localStorage. Conversation
 
 History import and export in Settings use ZIP archives. After confirmation and successful validation, importing replaces all local conversations and attachments. Exports include conversations and locally available original images, but exclude API keys, settings, and original non-image attachments. See the [history import/export documentation (Chinese)](src/services/chat/history/README.md) for the archive format and preservation details.
 
-Settings → Data → Delete all chats clears all local conversations, original attachments, and unsent drafts after confirmation. It stops ongoing replies and returns to a new chat. Your API key and settings are preserved; files already uploaded to the API service are not deleted.
+Settings → Data → Delete all chats clears all local conversations, original attachments, and unsent drafts after confirmation. It stops ongoing replies and returns to a new chat. Your API key and settings are preserved; files already uploaded to the API service are not deleted. To erase the key from this browser, use Settings → Data → Remove API Key.
+
+## Security
+
+This demo is intended for local use and evaluation. The API key is stored unencrypted in localStorage and can be read by any script running on the same origin. There is no backend to hide the key. For production or shared deployments, put a server-side proxy between the browser and the API, keep the key on the server, and restrict the proxy with authentication and CORS.
 
 ## Development
 
@@ -51,6 +55,7 @@ Settings → Data → Delete all chats clears all local conversations, original 
 | `pnpm build`  | Build into `dist/`           |
 | `pnpm type`   | Run TypeScript type checks   |
 | `pnpm lint`   | Lint with oxlint             |
+| `pnpm test`   | Run unit tests with Vitest   |
 | `pnpm format` | Format with oxfmt            |
 
 [rspack.config.ts](rspack.config.ts) uses `https://api.deepseek.com` by default. Use `createConfig({ apiOrigin, devServer })` to customize the API origin and development server proxy.

@@ -1,6 +1,6 @@
 # chat-demo
 
-[English](README.md) | 简体中文
+[English](README.md) | 简体中文 | [Português (Brasil)](README.pt-BR.md)
 
 基于 DeepSeek API 的静态聊天示例。无需应用后端，浏览器直接请求配置的 API 服务。
 
@@ -41,7 +41,11 @@ API Key 和设置保存在浏览器 localStorage，会话及附件原件保存�
 
 设置中的历史导入导出使用 ZIP 格式。导入会在确认并校验成功后替换全部本地会话和附件；导出包含会话与本地可用的图片原件，不包含 API Key、设置或非图片附件原件。格式与保留范围见[历史导入导出](src/services/chat/history/README.md)。
 
-设置 → 数据管理 → 删除所有对话，会在确认后清空全部本地会话、附件原件和未发送的草稿，停止正在生成的回复并回到新对话。API Key 和其他设置保留，已上传到 API 服务的文件不受影响。
+设置 → 数据管理 → 删除所有对话，会在确认后清空全部本地会话、附件原件和未发送的草稿，停止正在生成的回复并回到新对话。API Key 和其他设置保留，已上传到 API 服务的文件不受影响。如需从当前浏览器删除密钥，请使用设置 → 数据管理 → 删除 API Key。
+
+## 安全
+
+本示例面向本地使用和体验。API Key 以未加密形式保存在 localStorage 中，同源脚本可以读取；项目没有后端来隐藏密钥。生产环境或多人使用时，请在浏览器与 API 之间增加服务端代理，将密钥保存在服务端，并为代理配置鉴权和 CORS 限制。
 
 ## 开发
 
@@ -51,6 +55,7 @@ API Key 和设置保存在浏览器 localStorage，会话及附件原件保存�
 | `pnpm build`  | 构建到 `dist/`      |
 | `pnpm type`   | TypeScript 类型检查 |
 | `pnpm lint`   | oxlint 检查         |
+| `pnpm test`   | Vitest 单元测试     |
 | `pnpm format` | oxfmt 格式化        |
 
 [rspack.config.ts](rspack.config.ts) 默认连接 `https://api.deepseek.com`。`createConfig({ apiOrigin, devServer })` 支持自定义 API 地址和开发服务器代理。

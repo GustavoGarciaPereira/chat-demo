@@ -141,7 +141,8 @@ export const en = {
   settingsLocationTitle: 'Region',
   settingsLocationDescription: 'Used to tailor answers to your region',
   settingsApiKeyTitle: 'API access',
-  settingsApiKeyDescription: 'Your API key is stored only in this browser',
+  settingsApiKeyDescription:
+    'Stored unencrypted in this browser and sent only to the configured API service. Use a server-side proxy in production.',
   settingsHistoryTitle: 'History',
   settingsHistoryDescription: 'Import or export local chats and images',
   settingsDangerTitle: 'Danger zone',
@@ -155,6 +156,11 @@ export const en = {
   avatarMenuSettingsDialogThemeSelectSystemOption: 'System',
   apiKeyStart: 'Enter an API Key to get started',
   apiKeyEdit: 'Edit API Key',
+  apiKeyDelete: 'Remove API Key',
+  apiKeyDeleteTitle: 'Remove API Key?',
+  apiKeyDeleteDescription:
+    'Conversations stay on this device, but you will need to enter a key again to send messages.',
+  apiKeyDeleted: 'API Key removed',
   apiKeyPlaceholder: 'Enter API Key',
   apiKeyVerifying: 'Verifying...',
   confirm: 'Confirm',

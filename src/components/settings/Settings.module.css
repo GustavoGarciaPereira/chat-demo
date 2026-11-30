@@ -377,6 +377,13 @@
   background-color: var(--dsw-specific-login-input);
 }
 
+.apiKeyActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+
 .apiKeyMask {
   min-width: 0;
   overflow: hidden;

@@ -143,7 +143,8 @@ export const pt = {
   settingsLocationTitle: 'Região',
   settingsLocationDescription: 'Usada para adaptar as respostas à sua região',
   settingsApiKeyTitle: 'Acesso à API',
-  settingsApiKeyDescription: 'Sua chave de API é armazenada apenas neste navegador',
+  settingsApiKeyDescription:
+    'Fica salva sem criptografia neste navegador e é enviada apenas ao serviço de API configurado. Em produção, use um proxy no servidor.',
   settingsHistoryTitle: 'Histórico',
   settingsHistoryDescription: 'Importe ou exporte conversas e imagens locais',
   settingsDangerTitle: 'Zona de perigo',
@@ -157,6 +158,11 @@ export const pt = {
   avatarMenuSettingsDialogThemeSelectSystemOption: 'Sistema',
   apiKeyStart: 'Insira uma chave de API para começar',
   apiKeyEdit: 'Editar chave de API',
+  apiKeyDelete: 'Remover chave de API',
+  apiKeyDeleteTitle: 'Remover chave de API?',
+  apiKeyDeleteDescription:
+    'As conversas continuam neste dispositivo, mas você precisará inserir uma chave novamente para enviar mensagens.',
+  apiKeyDeleted: 'Chave de API removida',
   apiKeyPlaceholder: 'Insira a chave de API',
   apiKeyVerifying: 'Verificando...',
   confirm: 'Confirmar',
