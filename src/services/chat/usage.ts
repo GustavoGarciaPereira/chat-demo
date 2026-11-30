@@ -36,8 +36,11 @@ const TOKENS_PER_MILLION = 1_000_000
 const CONTEXT_WARNING_PERCENT = 70
 const CONTEXT_CRITICAL_PERCENT = 90
 
-const OFF_PEAK_START_MINUTES = 16 * 60 + 30
-const OFF_PEAK_END_MINUTES = 30
+/** UTC 工作日的高峰时段；其余时间和周末都按错峰计价。 */
+const PEAK_WINDOWS = [
+  [1 * 60, 4 * 60],
+  [6 * 60, 10 * 60],
+] as const
 
 export type UsageLine = {
   tokens: number
@@ -75,11 +78,19 @@ const toLine = (tokens: number, unitPrice: number): UsageLine => ({
   cost: (tokens / TOKENS_PER_MILLION) * unitPrice,
 })
 
-/** 判断某个时刻是否处于 UTC 16:30–00:30 的错峰窗口。 */
+/**
+ * 判断某个时刻是否处于 UTC 高峰窗口：周一至周五 01:00–04:00、06:00–10:00。
+ * 中国法定节假日未单独建模，节假日会按高峰价保守估算。
+ */
 export const getPricingPeriod = (at: number | Date = Date.now()): PricingPeriod => {
   const date = typeof at === 'number' ? new Date(at) : at
+  const day = date.getUTCDay()
+  if (day === 0 || day === 6) {
+    return 'offPeak'
+  }
   const minutes = date.getUTCHours() * 60 + date.getUTCMinutes()
-  return minutes >= OFF_PEAK_START_MINUTES || minutes < OFF_PEAK_END_MINUTES ? 'offPeak' : 'peak'
+  const peak = PEAK_WINDOWS.some(([start, end]) => minutes >= start && minutes < end)
+  return peak ? 'peak' : 'offPeak'
 }
 
 const getContextLevel = (percent: number): ContextLevel => {

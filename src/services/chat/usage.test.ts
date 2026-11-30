@@ -9,18 +9,24 @@ const usage = {
   output_tokens_details: { thinking_tokens: 7 },
 }
 
-/** 2026-11-29 23:00 UTC，错峰窗口内。 */
+/** 2026-11-29 23:00 UTC，周日，属于错峰。 */
 const OFF_PEAK = Date.UTC(2026, 10, 29, 23, 0)
-/** 2026-11-29 12:00 UTC，高峰时段。 */
-const PEAK = Date.UTC(2026, 10, 29, 12, 0)
+/** 2026-11-30 02:00 UTC，周一，属于高峰。 */
+const PEAK = Date.UTC(2026, 10, 30, 2, 0)
 
 describe('getPricingPeriod', () => {
-  it('uses the off-peak window from 16:30 to 00:30 UTC', () => {
-    expect(getPricingPeriod(Date.UTC(2026, 10, 29, 16, 29))).toBe('peak')
-    expect(getPricingPeriod(Date.UTC(2026, 10, 29, 16, 30))).toBe('offPeak')
-    expect(getPricingPeriod(Date.UTC(2026, 10, 29, 23, 59))).toBe('offPeak')
-    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 0, 29))).toBe('offPeak')
-    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 0, 30))).toBe('peak')
+  it('uses the weekday peak windows and treats weekends as off-peak', () => {
+    // 2026-11-30 is a Monday.
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 0, 59))).toBe('offPeak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 1, 0))).toBe('peak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 3, 59))).toBe('peak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 4, 0))).toBe('offPeak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 6, 0))).toBe('peak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 9, 59))).toBe('peak')
+    expect(getPricingPeriod(Date.UTC(2026, 10, 30, 10, 0))).toBe('offPeak')
+    // 2026-11-29 is a Sunday, 2026-12-05 is a Saturday.
+    expect(getPricingPeriod(Date.UTC(2026, 10, 29, 2, 0))).toBe('offPeak')
+    expect(getPricingPeriod(Date.UTC(2026, 11, 5, 2, 0))).toBe('offPeak')
   })
 })
 
