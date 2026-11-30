@@ -46,6 +46,13 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
     consumeSessionSearchFocus()
   }, [focusPending])
 
+  // 新建对话时回到完整列表；选择搜索结果时保留查询，方便继续挑选
+  useEffect(() => {
+    if (activeId === null) {
+      setQuery('')
+    }
+  }, [activeId])
+
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     const refresh = () => {
@@ -86,6 +93,7 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
         type="button"
         className={styles.newChat}
         onClick={() => {
+          setQuery('')
           newChat()
           closeMobileSider()
         }}

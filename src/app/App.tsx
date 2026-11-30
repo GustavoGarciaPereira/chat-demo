@@ -5,6 +5,7 @@ import { useIsMobile, useMobileViewport, usePreventPageScroll } from './viewport
 import {
   bindChatPersistence,
   initChat,
+  newChat,
   retrySaveSessions,
   selectSession,
   useChatStore,
@@ -16,6 +17,9 @@ import { MobileHeader } from '../components/session/MobileHeader.js'
 import { Welcome } from '../components/session/Welcome.js'
 import { ensureApiKey } from '../components/settings/settingsDialogState.js'
 import { SettingsDialog } from '../components/settings/SettingsDialog.js'
+import { requestComposerFocus } from '../components/chatInput/composerFocusState.js'
+import { ShortcutHelpDialog } from '../components/shortcuts/ShortcutHelpDialog.js'
+import { openShortcutHelp } from '../components/shortcuts/shortcutHelpState.js'
 import { Toast } from '../components/base/Toast.js'
 import { showToast } from '../components/base/toastState.js'
 import { onUploadNotice } from '../services/attachments.js'
@@ -58,7 +62,7 @@ export const App = () => {
     document.title = t('appName')
   }, [locale, t])
 
-  // “/” 或 Ctrl/Cmd+K 打开侧边栏并聚焦会话搜索；输入框和弹窗内不抢占按键
+  // 全局快捷键：搜索、新对话、聚焦输入框和快捷键帮助；输入框与弹窗内不抢占按键
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing) {
@@ -71,21 +75,36 @@ export const App = () => {
       ) {
         return
       }
-      if (document.querySelector('[role="dialog"]')) {
+      if (document.querySelector('[role="dialog"], [role="listbox"], [role="menu"]')) {
         return
       }
-      const searchShortcut =
-        event.key === '/' || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')
-      if (!searchShortcut) {
+      const modifier = event.metaKey || event.ctrlKey
+      const searchShortcut = event.key === '/' || (modifier && event.code === 'KeyK')
+      if (searchShortcut) {
+        event.preventDefault()
+        if (isMobile) {
+          openMobileSider()
+        } else {
+          setSiderCollapsed(false)
+        }
+        requestSessionSearchFocus()
         return
       }
-      event.preventDefault()
-      if (isMobile) {
-        openMobileSider()
-      } else {
-        setSiderCollapsed(false)
+      if (event.altKey && event.code === 'KeyN') {
+        event.preventDefault()
+        newChat()
+        requestComposerFocus()
+        return
       }
-      requestSessionSearchFocus()
+      if (event.altKey && event.code === 'KeyC') {
+        event.preventDefault()
+        requestComposerFocus()
+        return
+      }
+      if (event.key === '?') {
+        event.preventDefault()
+        openShortcutHelp()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -168,6 +187,7 @@ export const App = () => {
         <SearchPanel />
       </div>
       <SettingsDialog />
+      <ShortcutHelpDialog />
       <Toast />
     </>
   )

@@ -33,6 +33,7 @@ import { VoiceButton } from './VoiceButton.js'
 import { Spectrum } from './Spectrum.js'
 import { useTranslate } from '../../i18n/index.js'
 import { ComposerOptions } from './ComposerOptions.js'
+import { consumeComposerFocus, useComposerFocus } from './composerFocusState.js'
 import styles from './ChatInput.module.css'
 
 type ComposerSeed = { id: number; text: string }
@@ -95,6 +96,15 @@ const Input = ({ sessionId, seed }: { sessionId: string | null; seed?: ComposerS
   const isMobile = useIsMobile()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const focusPending = useComposerFocus((state) => state.pending)
+
+  useEffect(() => {
+    if (!focusPending) {
+      return
+    }
+    textareaRef.current?.focus({ preventScroll: true })
+    consumeComposerFocus()
+  }, [focusPending])
 
   useEffect(() => {
     if (!seed) {
