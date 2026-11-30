@@ -1,9 +1,16 @@
 import clsx from 'clsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
-import { IconPanelLeftOutline16, IconSettingsOutline16, NewChatIcon } from '../base/icons.js'
+import {
+  IconCloseOutline16,
+  IconPanelLeftOutline16,
+  IconSearchOutline16,
+  IconSettingsOutline16,
+  NewChatIcon,
+} from '../base/icons.js'
 import { setSiderCollapsed } from '../../services/settings.js'
 import { groupSessions } from '../../services/chat/sessionGroups.js'
+import { filterSessions } from '../../services/chat/sessionSearch.js'
 import { newChat, removeSession, useChatStore } from '../../services/chat/store.js'
 import type { SessionSummary } from '../../services/chat/types.js'
 import { Button } from '../base/Button.js'
@@ -13,6 +20,7 @@ import { Modal } from '../base/Modal.js'
 import { showToast } from '../base/toastState.js'
 import { openSettings } from '../settings/settingsDialogState.js'
 import { closeMobileSider, useMobileSider } from './mobileSiderState.js'
+import { consumeSessionSearchFocus, useSessionSearchFocus } from './sessionSearchState.js'
 import { SessionItem } from './SessionItem.js'
 import styles from './Sider.module.css'
 
@@ -22,9 +30,21 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   const sessions = useChatStore((state) => state.sessions)
   const activeId = useChatStore((state) => state.activeId)
   const [now, setNow] = useState(Date.now)
-  const groups = useMemo(() => groupSessions(sessions, now, t), [sessions, now, t])
+  const [query, setQuery] = useState('')
+  const filteredSessions = useMemo(() => filterSessions(sessions, query), [sessions, query])
+  const groups = useMemo(() => groupSessions(filteredSessions, now, t), [filteredSessions, now, t])
   const [deleting, setDeleting] = useState<SessionSummary | null>(null)
   const [deletePending, setDeletePending] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const focusPending = useSessionSearchFocus((state) => state.pending)
+
+  useEffect(() => {
+    if (!focusPending) {
+      return
+    }
+    searchRef.current?.focus()
+    consumeSessionSearchFocus()
+  }, [focusPending])
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
@@ -75,8 +95,48 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
         </span>
         {t('newChat')}
       </button>
+      <div className={styles.search} role="search">
+        <span className={styles.searchIcon} aria-hidden>
+          <IconSearchOutline16 />
+        </span>
+        <input
+          ref={searchRef}
+          type="search"
+          className={styles.searchInput}
+          placeholder={t('searchSessions')}
+          aria-label={t('searchSessions')}
+          aria-controls="session-list"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') {
+              return
+            }
+            event.preventDefault()
+            event.stopPropagation()
+            if (query) {
+              setQuery('')
+            } else {
+              event.currentTarget.blur()
+            }
+          }}
+        />
+        {query ? (
+          <button
+            type="button"
+            className={styles.searchClear}
+            aria-label={t('clearSearch')}
+            onClick={() => {
+              setQuery('')
+              searchRef.current?.focus()
+            }}
+          >
+            <IconCloseOutline16 />
+          </button>
+        ) : null}
+      </div>
       <div className={styles.listWrap}>
-        <div className={styles.list}>
+        <div id="session-list" className={styles.list}>
           {groups.map((group) => (
             <div key={group.key} className={styles.section}>
               <div className={styles.sectionHeader}>{group.label}</div>
@@ -90,6 +150,9 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
               ))}
             </div>
           ))}
+          {groups.length === 0 && query.trim() ? (
+            <div className={styles.empty}>{t('searchNoResults')}</div>
+          ) : null}
         </div>
       </div>
       <div className={styles.bottom}>

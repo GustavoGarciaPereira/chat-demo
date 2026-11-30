@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslate } from '../i18n/index.js'
-import { useSettings } from '../services/settings.js'
+import { setSiderCollapsed, useSettings } from '../services/settings.js'
 import { useIsMobile, useMobileViewport, usePreventPageScroll } from './viewport.js'
 import {
   bindChatPersistence,
@@ -22,7 +22,8 @@ import { onUploadNotice } from '../services/attachments.js'
 import { Button } from '../components/base/Button.js'
 import { stopReadAloud } from '../services/speech/readAloud.js'
 import { CollapsedSider } from '../components/sider/CollapsedSider.js'
-import { closeMobileSider } from '../components/sider/mobileSiderState.js'
+import { closeMobileSider, openMobileSider } from '../components/sider/mobileSiderState.js'
+import { requestSessionSearchFocus } from '../components/sider/sessionSearchState.js'
 import { MobileSider, Sider } from '../components/sider/Sider.js'
 import styles from './App.module.css'
 
@@ -56,6 +57,39 @@ export const App = () => {
     document.documentElement.lang = locale
     document.title = t('appName')
   }, [locale, t])
+
+  // “/” 或 Ctrl/Cmd+K 打开侧边栏并聚焦会话搜索；输入框和弹窗内不抢占按键
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) {
+        return
+      }
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+      ) {
+        return
+      }
+      if (document.querySelector('[role="dialog"]')) {
+        return
+      }
+      const searchShortcut =
+        event.key === '/' || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')
+      if (!searchShortcut) {
+        return
+      }
+      event.preventDefault()
+      if (isMobile) {
+        openMobileSider()
+      } else {
+        setSiderCollapsed(false)
+      }
+      requestSessionSearchFocus()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isMobile])
 
   // 文件数、存储空间达到上限时，附件上只显示「上传失败」，原因用 toast 说明
   useEffect(() => onUploadNotice(showToast), [])
