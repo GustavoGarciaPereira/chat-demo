@@ -8,7 +8,6 @@ import {
   IconStopFill16,
   IconThinkOutline14,
 } from '../base/icons.js'
-import { MODEL_INFO } from '../../services/api/models.js'
 import { setSearch, setThinking, useSettings } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
 import { sendMessage, stopReply, useChatStore } from '../../services/chat/store.js'
@@ -27,7 +26,7 @@ import { IconButton } from '../base/IconButton.js'
 import { ensureApiKey } from '../settings/settingsDialogState.js'
 import { DragMask, useFileDrop } from './DragMask.js'
 import { showToast } from '../base/toastState.js'
-import { ACCEPT, isImage, useUploads } from '../../services/attachments.js'
+import { ACCEPT, useUploads } from '../../services/attachments.js'
 import { DraftAttachments } from './DraftAttachments.js'
 import { useVoiceInput } from './useVoiceInput.js'
 import { VoiceButton } from './VoiceButton.js'
@@ -95,7 +94,6 @@ const Input = ({ sessionId, seed }: { sessionId: string | null; seed?: ComposerS
   )
   const importingHistory = useChatStore((state) => state.importingHistory)
   const isMobile = useIsMobile()
-  const model = useSettings((state) => state.model)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const focusPending = useComposerFocus((state) => state.pending)
@@ -126,10 +124,6 @@ const Input = ({ sessionId, seed }: { sessionId: string | null; seed?: ComposerS
 
   const acceptFiles = (files: File[]) => {
     if (files.length === 0 || useChatStore.getState().importingHistory || !ensureApiKey()) {
-      return
-    }
-    if (!MODEL_INFO[model].vision && files.some((file) => isImage(file.type))) {
-      showToast({ key: 'modelVisionUnsupported', type: 'error' })
       return
     }
     const error = addDraftFiles(sessionId, files, useSettings.getState().apiKey ?? '')
@@ -192,10 +186,6 @@ const Input = ({ sessionId, seed }: { sessionId: string | null; seed?: ComposerS
       voice.status !== 'idle' ||
       !prepareDraftMessage(getDraft(sessionId), useUploads.getState().tasks)
     ) {
-      return
-    }
-    if (!MODEL_INFO[model].vision && attachments.some((item) => item.isImage)) {
-      showToast({ key: 'modelVisionUnsupported', type: 'error' })
       return
     }
     // 文本与上传完成态由提交动作读取最新快照，不使用上一次渲染的草稿。
