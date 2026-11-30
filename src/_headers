@@ -1,0 +1,5 @@
+# GitHub Pages ignores this file; Netlify and Cloudflare Pages apply it.
+# The CSP is set in index.html so it can include the configured API origin.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

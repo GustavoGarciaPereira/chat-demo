@@ -79,10 +79,15 @@ export const createConfig = ({
       template: './src/index.html',
       scriptLoading: 'defer',
       meta: { 'application-version': version },
+      // 开发模式跳过 CSP，避免 HMR 与 source map 被拦截
+      templateParameters: () => ({ csp: !dev, apiOrigin }),
     }),
     new rspack.DefinePlugin({ __API_ORIGIN__: JSON.stringify(apiOrigin) }),
     new rspack.CopyRspackPlugin({
-      patterns: [{ from: path.resolve(root, 'LICENSE'), to: 'LICENSE', toType: 'file' }],
+      patterns: [
+        { from: path.resolve(root, 'LICENSE'), to: 'LICENSE', toType: 'file' },
+        { from: path.resolve(root, 'src/_headers'), to: '_headers', toType: 'file' },
+      ],
     }),
   ],
   performance: { hints: false },
