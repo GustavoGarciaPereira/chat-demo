@@ -4,6 +4,8 @@
 
 Um demo de chat estático com a API DeepSeek. Nenhum backend de aplicação é necessário: o navegador se conecta diretamente ao serviço de API configurado.
 
+![Interface do demo com uma conversa e as ações da mensagem](docs/chat-demo-pt.png)
+
 Você pode [experimentar o app online](https://deepseek-ai.github.io/chat-demo/) ou baixar o arquivo em [Releases](https://github.com/deepseek-ai/deepseek-chat-demo/releases), extrair e clicar duas vezes em `index.html` para usar localmente sem instalação ou build. Insira sua chave de API nas Configurações antes da primeira conversa.
 
 ## Começando
