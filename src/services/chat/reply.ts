@@ -14,7 +14,11 @@ import type {
   ReplyStatus,
   UserMessage,
 } from './types.js'
-import { normalizeLatestReminder } from './latestReminder.js'
+import {
+  LatestReminderError,
+  normalizeLatestReminder,
+  validateLatestReminder,
+} from './latestReminder.js'
 
 /**
  * 文件按 Files API 的 file_id（附件的 serverId）引用：图片用 image 块，其余用 document 块。
@@ -310,21 +314,29 @@ export const toRequestMessages = (
   const messages: MessageParam[] = []
   let previousReminder: string | undefined
   const appendReminder = (reminder: string | undefined) => {
-    // 仅在当前分支首次出现或内容变化时插入快照；缺少快照的消息保持原有内容。
-    if (reminder && reminder !== previousReminder) {
-      messages.push({ role: 'latest_reminder', content: reminder })
-      previousReminder = reminder
+    if (!reminder) {
+      return
     }
+    const normalized = normalizeLatestReminder(reminder)
+    if (normalized === previousReminder) {
+      return
+    }
+    const validation = validateLatestReminder(normalized)
+    if (!validation.valid) {
+      throw new LatestReminderError(validation.code)
+    }
+    messages.push({ role: 'latest_reminder', content: normalized })
+    previousReminder = normalized
   }
   for (const [user, reply] of getContextRounds(history)) {
     // 历史提问没有文字、附件也都没有 serverId 时，提问为空，连同回答一起省略。
     if (!user.content && toFileBlocks(user.files).length === 0) {
       continue
     }
-    appendReminder(reply.latestReminder && normalizeLatestReminder(reply.latestReminder))
+    appendReminder(reply.latestReminder)
     messages.push(toUserParam(user), toAssistantParam(reply))
   }
-  appendReminder(latestReminder && normalizeLatestReminder(latestReminder))
+  appendReminder(latestReminder)
   messages.push(toUserParam(question))
   if (prefix?.prefix) {
     const assistant = toAssistantParam(prefix, true, thinking)

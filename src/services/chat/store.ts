@@ -21,7 +21,7 @@ import {
   getDraft,
   prepareDraftMessage,
 } from './drafts.js'
-import { createLatestReminder } from './latestReminder.js'
+import { createLatestReminder, LatestReminderError } from './latestReminder.js'
 import {
   applyEvent,
   canContinueReply,
@@ -1085,7 +1085,13 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           }
           continue
         }
-        if (error instanceof ApiError && error.kind === 'interrupted' && reply.stopReason) {
+        if (error instanceof LatestReminderError) {
+          reply = settleReply(reply, 'error', Date.now(), {
+            kind: 'protocol',
+            message: error.message,
+            localMessage: { key: 'latestReminderInvalid' },
+          })
+        } else if (error instanceof ApiError && error.kind === 'interrupted' && reply.stopReason) {
           // 已收到 message_delta 的结束原因，只是缺了结尾的 message_stop
           reply = settleReply(reply, 'done', Date.now())
         } else if (error instanceof ApiError) {

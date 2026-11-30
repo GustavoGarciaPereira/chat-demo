@@ -217,6 +217,8 @@ export const pt = {
   ttsUnavailable: 'Esta resposta não pode ser lida em voz alta no momento',
   ttsFailed: 'Falha ao ler em voz alta. Tente novamente mais tarde.',
   retry: 'Tentar novamente',
+  latestReminderInvalid:
+    'Não foi possível preparar o contexto desta conversa: a data ou o idioma do lembrete é inválido.',
   // DeepSeek's latest_reminder language list is case-sensitive.
   latestReminderLanguage: 'português',
   settingsLocaleZhCN: 'Chinês simplificado',

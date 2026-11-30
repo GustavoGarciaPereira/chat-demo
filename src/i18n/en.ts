@@ -214,6 +214,8 @@ export const en = {
   ttsUnavailable: 'This answer cannot be read aloud right now',
   ttsFailed: 'Failed to read aloud. Please try again later.',
   retry: 'Retry',
+  latestReminderInvalid:
+    'Could not prepare this conversation context. The reminder date or language is invalid.',
   latestReminderLanguage: 'English',
   settingsLocaleZhCN: 'Simplified Chinese',
   settingsLocaleEnUS: 'English',
