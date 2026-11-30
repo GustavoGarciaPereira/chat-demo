@@ -17,6 +17,7 @@ import {
 } from './BranchSwitcher.js'
 import { MessageFile } from './MessageFile.js'
 import { CopyButton } from './CopyButton.js'
+import { useTouchActions } from './useTouchActions.js'
 import styles from './UserMessage.module.css'
 
 export const UserMessage = memo(function UserMessage({
@@ -45,6 +46,7 @@ export const UserMessage = memo(function UserMessage({
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const isMobile = useIsMobile()
   const canSend = !busy && (draft.trim() !== '' || message.files.length > 0)
+  const touchActions = useTouchActions<HTMLDivElement>()
 
   useLayoutEffect(() => {
     const textarea = textareaRef.current
@@ -62,7 +64,15 @@ export const UserMessage = memo(function UserMessage({
   }
 
   return (
-    <div className={clsx(styles.container, isFirst && styles.isFirst)}>
+    <div
+      ref={touchActions.ref}
+      className={clsx(
+        styles.container,
+        isFirst && styles.isFirst,
+        touchActions.open && styles.actionsOpen
+      )}
+      onClick={editing ? undefined : touchActions.onClick}
+    >
       {message.files.length > 0 ? (
         <div
           className={clsx(

@@ -18,6 +18,7 @@ import { CopyButton } from './CopyButton.js'
 import { ReplyArea } from './ReplyArea.js'
 import { TokenUsageButton } from './TokenUsageButton.js'
 import { useReplyView } from './useReplyView.js'
+import { useTouchActions } from './useTouchActions.js'
 import {
   BranchSwitcher,
   type MessageVersions,
@@ -57,8 +58,13 @@ export const AssistantMessage = memo(function AssistantMessage({
   const copyText = responseText || notice?.text
   const waiting = streaming && view.steps.length === 0 && !view.answer && !message.thinking
   const summaryEntry = `${message.id}-summary`
+  const touchActions = useTouchActions<HTMLDivElement>()
   return (
-    <div className={styles.message}>
+    <div
+      ref={touchActions.ref}
+      className={clsx(styles.message, touchActions.open && styles.actionsOpen)}
+      onClick={touchActions.onClick}
+    >
       {refused ? null : (
         <ReplyArea
           message={message}
